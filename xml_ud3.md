@@ -385,7 +385,7 @@ class HospedajeViewModel : ViewModel() {
 }
 ```
 
-- **`MutableLiveData` y `LiveData`**: la misma idea que `MutableStateFlow` y `StateFlow` (UD5, apartado 4). `_uiState` es privado y se puede cambiar; `uiState` es público y de solo lectura.
+- **`MutableLiveData` y `LiveData`**: la misma idea que `MutableStateFlow` y `StateFlow` (UD5, apartado 5). `_uiState` es privado y se puede cambiar; `uiState` es público y de solo lectura.
 - **`_uiState.value`** es el valor actual. Es de tipo `HospedajeUiState?` (puede ser `null`), por eso se escribe `_uiState.value?.copy(...)`.
 - **Asignar un valor nuevo a `.value`** avisa a la pantalla. Igual que en Compose, hay que asignar un objeto nuevo con `copy`: si se modificara el objeto por dentro, `LiveData` no avisaría.
 - **`recargar()`** es pública porque la pantalla la llamará al volver del detalle (apartado 6.4).
