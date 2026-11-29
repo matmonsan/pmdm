@@ -11,17 +11,17 @@ description: "<strong>Módulo:</strong> Programación Multimedia y Dispositivos 
 0. [Resumen de términos](#0-resumen-de-términos)
 1. [Objetivos](#1-objetivos)
 2. [Dos listas: elementos propios y elementos comunes](#2-dos-listas-elementos-propios-y-elementos-comunes)
-3. [Actividad: Mis libros y Biblioteca](#3-actividad-mis-libros-y-biblioteca)
-4. [Patrones de arquitectura: MVC, MVP y MVVM](#4-patrones-de-arquitectura-mvc-mvp-y-mvvm)
-5. [El estado como flujo: StateFlow](#5-el-estado-como-flujo-stateflow)
-6. [Corrutinas](#6-corrutinas)
-7. [Clean Architecture](#7-clean-architecture)
-8. [Inyección de dependencias con Hilt](#8-inyección-de-dependencias-con-hilt)
-9. [La aplicación completa](#9-la-aplicación-completa)
-10. [Actividades](#10-actividades)
-    - [10.1 StateFlow y corrutinas](#101-actividad-1-stateflow-y-corrutinas)
-    - [10.2 Clean Architecture y Hilt](#102-actividad-2-clean-architecture-y-hilt)
-    - [10.3 Películas con MVVM, casos de uso y Hilt](#103-actividad-3-películas-con-mvvm-casos-de-uso-y-hilt)
+3. [Patrones de arquitectura: MVC, MVP y MVVM](#3-patrones-de-arquitectura-mvc-mvp-y-mvvm)
+4. [El estado como flujo: StateFlow](#4-el-estado-como-flujo-stateflow)
+5. [Corrutinas](#5-corrutinas)
+6. [Clean Architecture](#6-clean-architecture)
+7. [Inyección de dependencias con Hilt](#7-inyección-de-dependencias-con-hilt)
+8. [La aplicación completa](#8-la-aplicación-completa)
+9. [Actividades](#9-actividades)
+    - [9.1 Mis libros y Biblioteca](#91-actividad-1-mis-libros-y-biblioteca)
+    - [9.2 StateFlow y corrutinas](#92-actividad-2-stateflow-y-corrutinas)
+    - [9.3 Clean Architecture y Hilt](#93-actividad-3-clean-architecture-y-hilt)
+    - [9.4 Películas con MVVM, casos de uso y Hilt](#94-actividad-4-películas-con-mvvm-casos-de-uso-y-hilt)
 
 ---
 
@@ -29,36 +29,36 @@ description: "<strong>Módulo:</strong> Programación Multimedia y Dispositivos 
 
 | Término | Qué significa |
 |---|---|
-| [Patrón de arquitectura](#4-patrones-de-arquitectura-mvc-mvp-y-mvvm) | Forma de repartir el código de una aplicación en piezas con una responsabilidad cada una. |
-| [MVC](#42-mvc-modelo-vista-controlador) | Modelo, Vista, Controlador. El controlador recibe los eventos y modifica la vista directamente. |
-| [MVP](#43-mvp-modelo-vista-presentador) | Modelo, Vista, Presentador. El presentador llama a la vista a través de una interfaz. |
-| [MVVM](#44-mvvm-modelo-vista-viewmodel) | Modelo, Vista, ViewModel. La vista observa el estado del ViewModel; el ViewModel no conoce la vista. |
+| [Patrón de arquitectura](#3-patrones-de-arquitectura-mvc-mvp-y-mvvm) | Forma de repartir el código de una aplicación en piezas con una responsabilidad cada una. |
+| [MVC](#32-mvc-modelo-vista-controlador) | Modelo, Vista, Controlador. El controlador recibe los eventos y modifica la vista directamente. |
+| [MVP](#33-mvp-modelo-vista-presentador) | Modelo, Vista, Presentador. El presentador llama a la vista a través de una interfaz. |
+| [MVVM](#34-mvvm-modelo-vista-viewmodel) | Modelo, Vista, ViewModel. La vista observa el estado del ViewModel; el ViewModel no conoce la vista. |
 | [Elementos comunes](#2-dos-listas-elementos-propios-y-elementos-comunes) | Datos iguales para todos los usuarios, que solo se pueden consultar. |
-| [`StateFlow`](#51-mutablestateflow-y-stateflow) | Contenedor de un valor que avisa a quien lo observa cada vez que cambia. Es de solo lectura. |
-| [`MutableStateFlow`](#51-mutablestateflow-y-stateflow) | Versión modificable de `StateFlow`. Se guarda como privada dentro del ViewModel. |
-| [`update { }`](#52-cambiar-el-estado-con-update) | Cambia el valor de un `MutableStateFlow` a partir del valor actual. |
-| [`collectAsStateWithLifecycle()`](#53-leer-el-estado-desde-compose) | Convierte un `StateFlow` en estado de Compose y deja de observarlo cuando la aplicación no se ve. |
-| [Corrutina](#6-corrutinas) | Tarea que puede esperar sin bloquear el hilo en el que se ejecuta. |
-| [`suspend`](#61-funciones-suspend) | Marca una función que puede esperar. Solo se puede llamar desde una corrutina o desde otra función `suspend`. |
-| [`viewModelScope`](#62-lanzar-una-corrutina-desde-el-viewmodel) | Ámbito de corrutinas del ViewModel. Sus corrutinas se cancelan cuando el ViewModel se destruye. |
-| [`launch`](#62-lanzar-una-corrutina-desde-el-viewmodel) | Empieza una corrutina dentro de un ámbito. |
-| [`Dispatchers`](#63-en-qué-hilo-se-ejecuta) | Indican en qué hilo se ejecuta una corrutina: `Main`, `IO` o `Default`. |
-| [`withContext`](#63-en-qué-hilo-se-ejecuta) | Ejecuta un bloque en otro hilo y devuelve su resultado. |
-| [Clean Architecture](#7-clean-architecture) | Organización del código en tres capas (presentación, dominio y datos) en la que el dominio no depende de las otras dos. |
-| [Capa de dominio](#72-el-dominio-modelo-y-contrato-del-repositorio) | Modelos, contratos de repositorio y casos de uso. Describe qué hace la aplicación. |
-| [Capa de datos](#73-la-capa-de-datos) | Implementación de los repositorios y fuentes de datos. Decide dónde y cómo se guardan los datos. |
-| [Caso de uso](#74-los-casos-de-uso) | Clase con una sola acción de la aplicación, que se ejecuta con `invoke`. |
-| [`operator fun invoke`](#74-los-casos-de-uso) | Permite llamar a un objeto como si fuera una función: `obtenerMisColores()`. |
-| [Dependencia](#81-qué-es-una-dependencia) | Objeto que otra clase necesita para funcionar. |
-| [Inyección de dependencias](#81-qué-es-una-dependencia) | La clase recibe sus dependencias por el constructor en lugar de crearlas ella. |
-| [Hilt](#82-añadir-hilt-al-proyecto) | Librería que crea las dependencias y las entrega a las clases que las piden. |
-| [`@HiltAndroidApp`](#83-la-clase-application) | Marca la clase `Application` donde Hilt guarda las dependencias de toda la aplicación. |
-| [`@AndroidEntryPoint`](#84-la-activity) | Permite que Hilt entregue dependencias a una `Activity`. |
-| [`@Inject constructor`](#85-clases-que-hilt-sabe-crear) | Indica a Hilt que puede crear la clase con ese constructor. |
-| [`@Module` y `@Binds`](#86-interfaces-módulos-con-binds) | Módulo que indica a Hilt qué clase usar cuando se pide una interfaz. |
-| [`@Provides`](#87-objetos-que-no-son-nuestros-provides) | Función de un módulo que crea un objeto que Hilt no puede crear con `@Inject`. |
-| [`@Singleton`](#88-una-sola-instancia-singleton) | Hilt crea un único objeto de esa clase para toda la aplicación. |
-| [`@HiltViewModel` y `hiltViewModel()`](#89-el-viewmodel-con-hilt) | ViewModel cuyas dependencias entrega Hilt, y función de Compose que lo obtiene. |
+| [`StateFlow`](#41-mutablestateflow-y-stateflow) | Contenedor de un valor que avisa a quien lo observa cada vez que cambia. Es de solo lectura. |
+| [`MutableStateFlow`](#41-mutablestateflow-y-stateflow) | Versión modificable de `StateFlow`. Se guarda como privada dentro del ViewModel. |
+| [`update { }`](#42-cambiar-el-estado-con-update) | Cambia el valor de un `MutableStateFlow` a partir del valor actual. |
+| [`collectAsStateWithLifecycle()`](#43-leer-el-estado-desde-compose) | Convierte un `StateFlow` en estado de Compose y deja de observarlo cuando la aplicación no se ve. |
+| [Corrutina](#5-corrutinas) | Tarea que puede esperar sin bloquear el hilo en el que se ejecuta. |
+| [`suspend`](#51-funciones-suspend) | Marca una función que puede esperar. Solo se puede llamar desde una corrutina o desde otra función `suspend`. |
+| [`viewModelScope`](#52-lanzar-una-corrutina-desde-el-viewmodel) | Ámbito de corrutinas del ViewModel. Sus corrutinas se cancelan cuando el ViewModel se destruye. |
+| [`launch`](#52-lanzar-una-corrutina-desde-el-viewmodel) | Empieza una corrutina dentro de un ámbito. |
+| [`Dispatchers`](#53-en-qué-hilo-se-ejecuta) | Indican en qué hilo se ejecuta una corrutina: `Main`, `IO` o `Default`. |
+| [`withContext`](#53-en-qué-hilo-se-ejecuta) | Ejecuta un bloque en otro hilo y devuelve su resultado. |
+| [Clean Architecture](#6-clean-architecture) | Organización del código en tres capas (presentación, dominio y datos) en la que el dominio no depende de las otras dos. |
+| [Capa de dominio](#62-el-dominio-modelo-y-contrato-del-repositorio) | Modelos, contratos de repositorio y casos de uso. Describe qué hace la aplicación. |
+| [Capa de datos](#63-la-capa-de-datos) | Implementación de los repositorios y fuentes de datos. Decide dónde y cómo se guardan los datos. |
+| [Caso de uso](#64-los-casos-de-uso) | Clase con una sola acción de la aplicación, que se ejecuta con `invoke`. |
+| [`operator fun invoke`](#64-los-casos-de-uso) | Permite llamar a un objeto como si fuera una función: `obtenerMisColores()`. |
+| [Dependencia](#71-qué-es-una-dependencia) | Objeto que otra clase necesita para funcionar. |
+| [Inyección de dependencias](#71-qué-es-una-dependencia) | La clase recibe sus dependencias por el constructor en lugar de crearlas ella. |
+| [Hilt](#72-añadir-hilt-al-proyecto) | Librería que crea las dependencias y las entrega a las clases que las piden. |
+| [`@HiltAndroidApp`](#73-la-clase-application) | Marca la clase `Application` donde Hilt guarda las dependencias de toda la aplicación. |
+| [`@AndroidEntryPoint`](#74-la-activity) | Permite que Hilt entregue dependencias a una `Activity`. |
+| [`@Inject constructor`](#75-clases-que-hilt-sabe-crear) | Indica a Hilt que puede crear la clase con ese constructor. |
+| [`@Module` y `@Binds`](#76-interfaces-módulos-con-binds) | Módulo que indica a Hilt qué clase usar cuando se pide una interfaz. |
+| [`@Provides`](#77-objetos-que-no-son-nuestros-provides) | Función de un módulo que crea un objeto que Hilt no puede crear con `@Inject`. |
+| [`@Singleton`](#78-una-sola-instancia-singleton) | Hilt crea un único objeto de esa clase para toda la aplicación. |
+| [`@HiltViewModel` y `hiltViewModel()`](#79-el-viewmodel-con-hilt) | ViewModel cuyas dependencias entrega Hilt, y función de Compose que lo obtiene. |
 
 ---
 
@@ -74,7 +74,7 @@ Al terminar esta unidad, podrás:
 6. Organizar el proyecto en capas de presentación, dominio y datos, con un repositorio definido por una interfaz y casos de uso.
 7. Entregar las dependencias a las clases con Hilt: `Application`, `Activity`, constructores, módulos y ViewModel.
 
-Esta unidad continúa la app de colores de la UD4 (apartado 8.5). En el apartado 2 se le añaden dos secciones, «Mis colores» y «Paleta», con el ViewModel de la UD3: una lista de elementos propios y otra de elementos comunes. A partir del apartado 4, el código se reorganiza paso a paso, sin cambiar lo que se ve en pantalla, con `StateFlow`, corrutinas, repositorios, casos de uso e inyección de dependencias con Hilt.
+Esta unidad continúa la app de colores de la UD4 (apartado 8.5). En el apartado 2 se le añaden dos secciones, «Mis colores» y «Paleta», con el ViewModel de la UD3: una lista de elementos propios y otra de elementos comunes. A partir del apartado 3, el código se reorganiza paso a paso, sin cambiar lo que se ve en pantalla, con `StateFlow`, corrutinas, repositorios, casos de uso e inyección de dependencias con Hilt.
 
 > **Antes de empezar.** Esta unidad usa la arquitectura MVVM de la UD3 (apartado 6: repositorio, `UiState` y ViewModel) y la navegación de la UD4 (apartados 4.3, 7 y 8: argumentos, menú lateral y barra inferior). Si algo no te suena, repasa esos apartados.
 
@@ -95,7 +95,11 @@ Esta unidad continúa la app de colores de la UD4 (apartado 8.5). En el apartado
 
 *Izquierda: «Mis colores», con el botón «+» para añadir. Derecha: «Paleta», con el aviso y sin botón «+».*
 
-**Cómo se consigue.** Se parte del proyecto tal como quedó en el apartado 8.5 de la UD4 y se modifica en cinco etapas. Al final de las etapas 2.4, 2.5 y 2.6, la aplicación compila y se puede ejecutar para ver el avance:
+**Cómo se consigue.** Se parte del proyecto tal como quedó en el apartado 8.5 de la UD4 y se modifica en cinco etapas.
+
+> **Proyecto de partida.** [Descarga aquí la app de colores](assets/proyectos/Navegacion-UD4.zip) tal como queda al terminar la UD4: pantallas Inicio, A, B, C y Acerca de, barra superior con menú de opciones, menú lateral y barra inferior. Descomprime el archivo y ábrelo en Android Studio con **File → Open**, eligiendo la carpeta `Navegacion-UD4`.
+
+Al final de las etapas 2.4, 2.5 y 2.6, la aplicación compila y se puede ejecutar para ver el avance:
 
 | Apartado | Qué se consigue | Archivos que se tocan |
 |---|---|---|
@@ -924,47 +928,9 @@ fun AppNavegacion() {
 
 ---
 
-## 3. Actividad: Mis libros y Biblioteca
+## 3. Patrones de arquitectura: MVC, MVP y MVVM
 
-Continúa el proyecto `NavegacionBasica` de la actividad 2 de la UD4 (app de colores con barra superior, menú lateral y barra inferior). Se le añaden dos secciones con libros, siguiendo los pasos del apartado 2: «Mis libros», con los libros del usuario, que se pueden añadir y eliminar, y «Biblioteca», con libros comunes que solo se consultan.
-
-**El modelo y el repositorio**
-
-1. Crea la `data class Libro` con `id` (con un `UUID` por defecto), `titulo` y `autor`.
-2. Crea el `object LibroRepository` con una lista de libros de la biblioteca (`listOf`, al menos cinco) y otra de libros propios (`mutableListOf`, al menos dos), y las funciones para leer las dos, añadir un libro y borrarlo.
-
-**El estado y el ViewModel**
-
-3. Añade la dependencia `lifecycle-viewmodel-compose`. Crea `LibrosUiState` con las dos listas y `LibrosViewModel` con `mutableStateOf`, que las cargue en `init` y tenga las funciones `onAnadirLibro(titulo, autor)` y `onBorrarLibro(id)`.
-4. Obtén el ViewModel en `AppNavegacion`, fuera del `NavHost`.
-
-**Las dos secciones**
-
-5. Crea `ListaLibros` y `TarjetaLibro`. La tarjeta muestra el título en negrita y el autor debajo. `ListaLibros` recibe la lista, un aviso opcional y la lambda `onLibroClick`.
-6. Añade las rutas `MIS_LIBROS` y `BIBLIOTECA`, y pon las dos secciones en `seccionesMenu` de forma que aparezcan en la barra inferior. Elige un icono para cada una.
-7. Añade los dos destinos al `NavHost` y sus títulos al `when`. La Biblioteca muestra un aviso al principio de la lista.
-
-**El detalle**
-
-8. Añade la ruta `"libro/{libroId}/{editable}"` con su función, y crea `PantallaDetalleLibro`, que muestra el título y el autor. El botón «Eliminar» solo aparece cuando `editable` es `true`.
-9. Haz que las tarjetas abran el detalle: con `editable = true` desde «Mis libros» y con `false` desde la Biblioteca.
-
-**Añadir libros**
-
-10. Añade un botón «+» que solo aparezca en «Mis libros». Al pulsarlo, se abre un `AlertDialog` (UD3, apartado 7) con dos `OutlinedTextField`, título y autor, y los botones «Cancelar» y «Añadir». El diálogo se muestra mientras una variable de estado `mostrarDialogo` de `AppNavegacion` vale `true`.
-11. Al pulsar «Añadir», si los dos campos tienen texto, llama a `viewModel.onAnadirLibro(...)` y cierra el diálogo. Si alguno está vacío, márcalo con `isError` y no lo cierres.
-12. Pon sobre el icono de «Mis libros» de la barra inferior un contador con el número de libros propios.
-
-**Comprobaciones**
-
-13. Añade dos libros, elimina uno y comprueba que la lista y el contador se actualizan.
-14. Comprueba que un libro de la Biblioteca no se puede eliminar. Después, cambia temporalmente la navegación de la Biblioteca a `editable = true`, pulsa «Eliminar» en un libro común y explica por qué no desaparece de la lista. Deja el código como estaba.
-
----
-
-## 4. Patrones de arquitectura: MVC, MVP y MVVM
-
-### 4.1 Por qué hace falta un patrón
+### 3.1 Por qué hace falta un patrón
 
 Una aplicación tiene tres tipos de código: el que dibuja la pantalla, el que decide qué hacer cuando el usuario pulsa algo y el que guarda los datos. Si se mezclan en el mismo sitio, cualquier cambio obliga a tocarlo todo: cambiar de dónde vienen los datos obliga a cambiar la pantalla, y cambiar la pantalla obliga a revisar la lógica.
 
@@ -972,7 +938,7 @@ Un patrón de arquitectura es una forma acordada de repartir ese código en piez
 
 <img class="diagrama" src="./assets/img/ud5_patrones.svg" alt="Los tres patrones: en MVC el controlador recibe los eventos y cambia los elementos de la vista; en MVP el presentador llama a la vista a través de una interfaz; en MVVM la vista envía eventos al ViewModel y observa su estado, y el ViewModel no conoce la vista" style="width: 100%; height: auto;">
 
-### 4.2 MVC: Modelo, Vista, Controlador
+### 3.2 MVC: Modelo, Vista, Controlador
 
 En MVC, la vista es el conjunto de elementos de la pantalla (textos, botones, listas) y el controlador es la clase que recibe los eventos. Cuando el usuario pulsa un botón, el controlador consulta o modifica el modelo y después cambia él mismo los elementos de la pantalla: pone un texto nuevo, añade un elemento a la lista, oculta una imagen.
 
@@ -980,7 +946,7 @@ Para hacerlo, el controlador necesita tener acceso a cada elemento de la vista. 
 
 En Compose, MVC no se puede aplicar tal cual: las pantallas son funciones, no objetos con elementos que otra clase pueda modificar desde fuera. No hay un «texto» al que el controlador pueda cambiarle el valor; el texto se vuelve a dibujar a partir de los datos.
 
-### 4.3 MVP: Modelo, Vista, Presentador
+### 3.3 MVP: Modelo, Vista, Presentador
 
 MVP reduce ese acoplamiento con una interfaz. La vista declara en una interfaz qué puede mostrar, y el presentador solo conoce esa interfaz, no los elementos concretos de la pantalla:
 
@@ -1000,7 +966,7 @@ class ColoresPresentador(private val vista: ColoresVista) {
 
 La pantalla implementa `ColoresVista` y decide cómo se muestran los colores. El presentador ya no sabe si hay una lista o una cuadrícula, pero sigue teniendo que llamar a la vista cada vez que algo cambia (`vista.mostrarColores(...)`). Si se olvida de llamarla en una de sus funciones, la pantalla no se actualiza. Y sigue guardando una referencia a la vista, con el mismo problema al girar el móvil.
 
-### 4.4 MVVM: Modelo, Vista, ViewModel
+### 3.4 MVVM: Modelo, Vista, ViewModel
 
 MVVM, el patrón de la UD3, elimina la última dependencia: el ViewModel no conoce la vista ni guarda ninguna referencia a ella. En lugar de llamar a la vista, el ViewModel guarda un estado (`uiState`) y la vista lo observa. Cuando el estado cambia, la vista se vuelve a dibujar sola.
 
@@ -1021,7 +987,7 @@ Comparado con el presentador, la última línea ya no llama a nadie: solo cambia
 
 Es el patrón que recomienda Google para Compose, porque Compose dibuja las pantallas a partir de un estado: es justo lo que el ViewModel ofrece.
 
-### 4.5 Comparación
+### 3.5 Comparación
 
 | | MVC | MVP | MVVM |
 |---|---|---|---|
@@ -1032,11 +998,11 @@ Es el patrón que recomienda Google para Compose, porque Compose dibuja las pant
 | Acoplamiento con la vista | Fuerte | Medio | Ninguno |
 | Encaja con Compose | No | Poco | Sí |
 
-En el resto de la unidad se mejora el MVVM de la UD3 en cuatro aspectos: el estado pasa a ser un `StateFlow` (apartado 5), las operaciones lentas se hacen con corrutinas (apartado 6), el código se reparte en capas con casos de uso (apartado 7) y las dependencias las entrega Hilt (apartado 8).
+En el resto de la unidad se mejora el MVVM de la UD3 en cuatro aspectos: el estado pasa a ser un `StateFlow` (apartado 4), las operaciones lentas se hacen con corrutinas (apartado 5), el código se reparte en capas con casos de uso (apartado 6) y las dependencias las entrega Hilt (apartado 7).
 
 ---
 
-## 5. El estado como flujo: StateFlow
+## 4. El estado como flujo: StateFlow
 
 **Qué se quiere conseguir.** La aplicación del apartado 2 funciona, pero el ViewModel guarda el estado con `mutableStateOf`, que es una clase de Compose. Eso tiene dos inconvenientes:
 
@@ -1045,9 +1011,9 @@ En el resto de la unidad se mejora el MVVM de la UD3 en cuatro aspectos: el esta
 
 Exponer el estado con `StateFlow` es la forma que recomienda Google. Lo que se ve en pantalla no cambia.
 
-**Cómo se consigue.** El ViewModel guarda el estado en un `MutableStateFlow` privado y ofrece un `StateFlow` de solo lectura (apartado 5.1). Para cambiarlo usa `update` (apartado 5.2). La pantalla lo convierte en estado de Compose con `collectAsStateWithLifecycle()` (apartado 5.3).
+**Cómo se consigue.** El ViewModel guarda el estado en un `MutableStateFlow` privado y ofrece un `StateFlow` de solo lectura (apartado 4.1). Para cambiarlo usa `update` (apartado 4.2). La pantalla lo convierte en estado de Compose con `collectAsStateWithLifecycle()` (apartado 4.3).
 
-### 5.1 MutableStateFlow y StateFlow
+### 4.1 MutableStateFlow y StateFlow
 
 Un `StateFlow` es un contenedor que siempre tiene un valor y que avisa a quien lo observa cada vez que ese valor cambia. Tiene dos versiones:
 
@@ -1077,7 +1043,7 @@ El valor actual se lee con `.value`:
 val cuantos = _uiState.value.misColores.size
 ```
 
-### 5.2 Cambiar el estado con update
+### 4.2 Cambiar el estado con update
 
 Para cambiar el estado se usa `update`, que recibe el estado actual y devuelve el nuevo:
 
@@ -1087,7 +1053,7 @@ _uiState.update { it.copy(misColores = ColorRepository.getMisColores()) }
 
 Dentro de las llaves, `it` es el estado actual. `it.copy(...)` crea una copia cambiando solo `misColores`, igual que `uiState.copy(...)` en la UD3, y esa copia pasa a ser el nuevo valor del `StateFlow`.
 
-También se podría escribir `_uiState.value = _uiState.value.copy(...)`, pero `update` es más seguro cuando hay varias tareas cambiando el estado a la vez (apartado 6): lee el valor y escribe el nuevo como una sola operación, de forma que ningún otro cambio puede colarse entre la lectura y la escritura y perderse.
+También se podría escribir `_uiState.value = _uiState.value.copy(...)`, pero `update` es más seguro cuando hay varias tareas cambiando el estado a la vez (apartado 5): lee el valor y escribe el nuevo como una sola operación, de forma que ningún otro cambio puede colarse entre la lectura y la escritura y perderse.
 
 Así quedan `init` y las dos funciones del ViewModel del apartado 2.3:
 
@@ -1118,7 +1084,7 @@ fun onBorrarColor(id: String) {
 
 La lógica es la misma: solo cambia cómo se lee (`_uiState.value`) y cómo se escribe (`_uiState.update`) el estado.
 
-### 5.3 Leer el estado desde Compose
+### 4.3 Leer el estado desde Compose
 
 Un `StateFlow` no es estado de Compose: si una pantalla leyera `viewModel.uiState.value`, obtendría el valor de ese momento, pero no se redibujaría cuando cambiara. Hay que convertirlo en estado de Compose:
 
@@ -1156,7 +1122,7 @@ El `import` es `androidx.lifecycle.compose.collectAsStateWithLifecycle`.
 
 ---
 
-## 6. Corrutinas
+## 5. Corrutinas
 
 **Qué se quiere conseguir.** El repositorio de la app de colores guarda los datos en memoria y responde al instante. En una aplicación real no será así: leer de una base de datos (UD6) o de internet (UD7) tarda, y no se sabe cuánto. Para simular ese tiempo, se añade una espera de medio segundo a cada función del repositorio.
 
@@ -1173,9 +1139,9 @@ Pero el ViewModel llama al repositorio desde el hilo principal, que es el mismo 
 
 Lo que se quiere es que la aplicación siga respondiendo mientras espera los datos, y que muestre una barra de carga para que el usuario sepa que algo está pasando.
 
-**Cómo se consigue.** Las funciones del repositorio pasan a ser `suspend`: pueden esperar sin bloquear el hilo (apartado 6.1). El ViewModel las llama desde una corrutina lanzada con `viewModelScope.launch` (apartado 6.2). El repositorio decide en qué hilo hace su trabajo con `withContext(Dispatchers.IO)` (apartado 6.3). Y el estado incluye un dato `cargando` que la pantalla usa para mostrar la barra de carga (apartado 6.4).
+**Cómo se consigue.** Las funciones del repositorio pasan a ser `suspend`: pueden esperar sin bloquear el hilo (apartado 5.1). El ViewModel las llama desde una corrutina lanzada con `viewModelScope.launch` (apartado 5.2). El repositorio decide en qué hilo hace su trabajo con `withContext(Dispatchers.IO)` (apartado 5.3). Y el estado incluye un dato `cargando` que la pantalla usa para mostrar la barra de carga (apartado 5.4).
 
-### 6.1 Funciones suspend
+### 5.1 Funciones suspend
 
 Una función `suspend` es una función que puede esperar sin bloquear el hilo en el que se ejecuta. Mientras espera, el hilo queda libre para hacer otras cosas, como dibujar la pantalla. Cuando la espera termina, la función continúa por donde iba.
 
@@ -1214,7 +1180,7 @@ suspend fun deleteColor(id: String) {
 }
 ```
 
-### 6.2 Lanzar una corrutina desde el ViewModel
+### 5.2 Lanzar una corrutina desde el ViewModel
 
 Una corrutina es una tarea que puede contener llamadas a funciones `suspend`. Se escribe de arriba abajo, como cualquier código, pero cada vez que llega a una función que espera, se pausa sin bloquear el hilo y continúa cuando la espera termina.
 
@@ -1261,7 +1227,7 @@ private fun cargarColores() {
 
 Al abrir la aplicación, durante un segundo las listas están vacías (los dos `delay` de medio segundo, uno detrás de otro) y después aparecen los colores. Mientras tanto, la aplicación responde: se puede abrir el menú o cambiar de sección.
 
-### 6.3 En qué hilo se ejecuta
+### 5.3 En qué hilo se ejecuta
 
 Una corrutina lanzada con `viewModelScope.launch` se ejecuta en el hilo principal. Con `delay` no importa, porque `delay` no ocupa el hilo. Pero una base de datos o una conexión a internet sí hacen trabajo real que bloquearía el hilo principal, y deben hacerse en otro hilo.
 
@@ -1288,7 +1254,7 @@ suspend fun getMisColores(): List<ColorItem> = withContext(Dispatchers.IO) {
 
 `withContext` va dentro del repositorio, no en el ViewModel. Así el repositorio es seguro de llamar desde el hilo principal: quien lo usa no tiene que acordarse de cambiar de hilo, y si mañana el repositorio pasa a usar otro sistema de datos, decide él en qué hilo trabajar. Es lo que recomienda la guía de arquitectura de Android.
 
-### 6.4 Mostrar que se está cargando
+### 5.4 Mostrar que se está cargando
 
 Mientras la corrutina espera, conviene que el usuario vea que algo está pasando. Se añade al estado un dato más:
 
@@ -1351,18 +1317,18 @@ fun ListaColores(
 
 ---
 
-## 7. Clean Architecture
+## 6. Clean Architecture
 
-**Qué se quiere conseguir.** Con los apartados 5 y 6, el ViewModel funciona bien, pero tiene dos problemas que aparecerán en las próximas unidades:
+**Qué se quiere conseguir.** Con los apartados 4 y 5, el ViewModel funciona bien, pero tiene dos problemas que aparecerán en las próximas unidades:
 
 - Usa directamente `ColorRepository`, un `object` con los datos en memoria. En la UD6 los datos pasarán a una base de datos Room. Habrá que cambiar el repositorio, y como el ViewModel lo usa por su nombre, también habrá que tocar el ViewModel.
 - La regla de cómo se crea un color nuevo (nombre «Color N» y valor al azar) está dentro del ViewModel. Si otra pantalla también permitiera añadir colores, habría que copiarla.
 
 Clean Architecture es una forma de organizar el código que separa qué hace la aplicación (las reglas) de cómo se dibuja y de dónde se guardan los datos, de manera que cambiar una de esas partes no obligue a cambiar las demás.
 
-**Cómo se consigue.** El código se reparte en tres capas con una regla sobre quién puede conocer a quién (apartado 7.1). El dominio define el modelo y, con una interfaz, qué operaciones ofrece el repositorio (apartado 7.2). La capa de datos implementa esa interfaz (apartado 7.3). Cada acción de la aplicación se escribe en un caso de uso (apartado 7.4), y el ViewModel usa los casos de uso (apartado 7.5). Por último, los archivos se colocan en paquetes según su capa (apartado 7.6).
+**Cómo se consigue.** El código se reparte en tres capas con una regla sobre quién puede conocer a quién (apartado 6.1). El dominio define el modelo y, con una interfaz, qué operaciones ofrece el repositorio (apartado 6.2). La capa de datos implementa esa interfaz (apartado 6.3). Cada acción de la aplicación se escribe en un caso de uso (apartado 6.4), y el ViewModel usa los casos de uso (apartado 6.5). Por último, los archivos se colocan en paquetes según su capa (apartado 6.6).
 
-### 7.1 Las tres capas
+### 6.1 Las tres capas
 
 <img class="diagrama" src="./assets/img/ud5_capas.svg" alt="Las tres capas: ui con las pantallas y el ViewModel; domain con el modelo ColorItem, la interfaz ColorRepository y los casos de uso; data con ColorRepositoryImpl y ColoresDataSource. Las flechas van de ui a domain y de data a domain" style="width: 100%; height: auto;">
 
@@ -1376,7 +1342,7 @@ La regla de dependencias es lo que da sentido a las capas: el dominio está en e
 
 La presentación tampoco conoce la capa de datos: el ViewModel no sabe si los colores están en memoria, en Room o en internet.
 
-### 7.2 El dominio: modelo y contrato del repositorio
+### 6.2 El dominio: modelo y contrato del repositorio
 
 El modelo `ColorItem` del apartado 2.2 pasa al dominio sin cambios: es la forma en que toda la aplicación entiende un color.
 
@@ -1395,7 +1361,7 @@ Una interfaz declara funciones sin escribir su código (UD1). Es un contrato: cu
 
 En la UD6, la clase que implemente este contrato guardará los colores en Room; en la UD7, en una API. Mientras cumplan el contrato, el dominio y la presentación no notarán el cambio.
 
-### 7.3 La capa de datos
+### 6.3 La capa de datos
 
 La capa de datos tiene dos piezas: la fuente de datos, que guarda la información tal como se almacena, y la implementación del repositorio, que la convierte en objetos del dominio.
 
@@ -1465,7 +1431,7 @@ class ColorRepositoryImpl(
 ```
 
 - **`: ColorRepository`**: la clase implementa la interfaz del dominio. Cada función lleva `override`, porque escribe el código de una función declarada en la interfaz.
-- **Recibe por el constructor** la fuente de datos y el `dispatcher` (el hilo en el que trabajar), en lugar de crearlos ella. El motivo se explica en el apartado 8; de momento, quien cree el repositorio le pasará `ColoresDataSource()` y `Dispatchers.IO`.
+- **Recibe por el constructor** la fuente de datos y el `dispatcher` (el hilo en el que trabajar), en lugar de crearlos ella. El motivo se explica en el apartado 7; de momento, quien cree el repositorio le pasará `ColoresDataSource()` y `Dispatchers.IO`.
 - **`map { it.toColorItem() }`** convierte cada `ColorFila` en un `ColorItem`. El repositorio entrega siempre objetos del dominio.
 - **`Unit`** al final de `addColor` y `deleteColor`: con `= withContext(...) { ... }`, la función devuelve lo que devuelve la última línea del bloque. `add` y `removeAll` devuelven un `Boolean`, pero la interfaz dice que estas funciones no devuelven nada (`Unit`). La última línea `Unit` hace que el bloque devuelva eso.
 
@@ -1487,7 +1453,7 @@ private fun ColorItem.toColorFila() = ColorFila(
 
 `toColorItem` quita la almohadilla, añade la opacidad `FF` delante y convierte el texto en número con `toLong(16)` (base 16, hexadecimal): `"#FFEB3B"` → `"FFFFEB3B"` → `0xFFFFEB3B`. `toColorFila` hace lo contrario con la función `hex()` del modelo. Son `private` porque solo las usa el repositorio.
 
-### 7.4 Los casos de uso
+### 6.4 Los casos de uso
 
 Un caso de uso es una clase que representa una sola acción de la aplicación: obtener mis colores, obtener los colores comunes, añadir un color, borrar un color. Su nombre describe esa acción y termina en `UseCase`.
 
@@ -1557,7 +1523,7 @@ class AnadirColorUseCase(
 
 El ViewModel ya no sabe cómo se llama un color nuevo ni cómo se elige su valor: solo le dice al caso de uso qué número le toca. Si la regla cambia (por ejemplo, colores solo de una gama concreta), se cambia en un único sitio.
 
-### 7.5 El ViewModel usa los casos de uso
+### 6.5 El ViewModel usa los casos de uso
 
 El ViewModel recibe los cuatro casos de uso por el constructor y los usa en lugar del repositorio:
 
@@ -1607,7 +1573,7 @@ class ColoresViewModel(
 }
 ```
 
-Compáralo con el del apartado 6: ya no aparece `ColorRepository` ni la regla de crear colores. El ViewModel solo coordina: marca que se está cargando, llama a los casos de uso y guarda el resultado en el estado.
+Compáralo con el del apartado 5: ya no aparece `ColorRepository` ni la regla de crear colores. El ViewModel solo coordina: marca que se está cargando, llama a los casos de uso y guarda el resultado en el estado.
 
 #### Quién crea todos estos objetos
 
@@ -1626,15 +1592,15 @@ val viewModel = ColoresViewModel(
 
 Y hay un problema mayor: el ViewModel no se crea con su constructor, sino con `viewModel()`, para que Android lo conserve al girar el móvil (UD3, apartado 6.4). `viewModel()` solo sabe crear ViewModels sin parámetros. Para pasarle parámetros habría que escribir una clase más, una *factory*, que le explique cómo crearlo.
 
-Hilt resuelve las dos cosas: crea toda esa cadena de objetos y entrega al ViewModel lo que necesita. Es el apartado 8.
+Hilt resuelve las dos cosas: crea toda esa cadena de objetos y entrega al ViewModel lo que necesita. Es el apartado 7.
 
-### 7.6 La estructura de paquetes
+### 6.6 La estructura de paquetes
 
 Las capas se reflejan en paquetes. Así queda la app de colores:
 
 ```text
 app/src/main/java/com/ejemplo/navegacion/
-├── ColoresApp.kt                       ← apartado 8.3
+├── ColoresApp.kt                       ← apartado 7.3
 ├── MainActivity.kt
 ├── data/
 │   ├── datasource/
@@ -1642,7 +1608,7 @@ app/src/main/java/com/ejemplo/navegacion/
 │   └── repository/
 │       └── ColorRepositoryImpl.kt
 ├── di/
-│   └── AppModule.kt                    ← apartado 8.6
+│   └── AppModule.kt                    ← apartado 7.6
 ├── domain/
 │   ├── model/
 │   │   └── ColorItem.kt
@@ -1675,13 +1641,13 @@ Con esta estructura, la regla de dependencias se puede comprobar mirando los `im
 
 ---
 
-## 8. Inyección de dependencias con Hilt
+## 7. Inyección de dependencias con Hilt
 
-**Qué se quiere conseguir.** Al final del apartado 7, el ViewModel necesita cuatro casos de uso, los casos de uso necesitan un repositorio y el repositorio necesita una fuente de datos y un `dispatcher`. Alguien tiene que crear todos esos objetos en el orden correcto y entregárselos a quien los necesita, y además el ViewModel tiene que seguir creándose de forma que sobreviva al giro del móvil.
+**Qué se quiere conseguir.** Al final del apartado 6, el ViewModel necesita cuatro casos de uso, los casos de uso necesitan un repositorio y el repositorio necesita una fuente de datos y un `dispatcher`. Alguien tiene que crear todos esos objetos en el orden correcto y entregárselos a quien los necesita, y además el ViewModel tiene que seguir creándose de forma que sobreviva al giro del móvil.
 
-**Cómo se consigue.** Hilt es una librería de Google que crea esos objetos y los entrega. Se le indica, con anotaciones, qué clases sabe crear y qué necesita cada una, y Hilt escribe en tiempo de compilación el código que los crea. El apartado 8.1 explica la idea; los apartados 8.2 a 8.9 añaden Hilt a la app de colores pieza a pieza.
+**Cómo se consigue.** Hilt es una librería de Google que crea esos objetos y los entrega. Se le indica, con anotaciones, qué clases sabe crear y qué necesita cada una, y Hilt escribe en tiempo de compilación el código que los crea. El apartado 7.1 explica la idea; los apartados 7.2 a 7.9 añaden Hilt a la app de colores pieza a pieza.
 
-### 8.1 Qué es una dependencia
+### 7.1 Qué es una dependencia
 
 Una dependencia es un objeto que otra clase necesita para funcionar. `ColorRepositoryImpl` depende de `ColoresDataSource`; `ObtenerMisColoresUseCase` depende de `ColorRepository`.
 
@@ -1695,7 +1661,7 @@ class ObtenerMisColoresUseCase {
 }
 ```
 
-La segunda es que la reciba por el constructor, como se ha hecho en el apartado 7:
+La segunda es que la reciba por el constructor, como se ha hecho en el apartado 6:
 
 ```kotlin
 class ObtenerMisColoresUseCase(
@@ -1711,9 +1677,9 @@ La segunda forma se llama inyección de dependencias: la dependencia se entrega 
 - **Se puede probar por separado.** En un test se le puede pasar un repositorio falso que devuelva siempre los mismos colores, sin esperas ni datos reales.
 - **Todos comparten los mismos objetos.** En la primera forma, cada caso de uso crearía su propio repositorio con su propia fuente de datos: un color añadido con un caso de uso no aparecería al leer con otro, porque cada uno tendría su lista. Con inyección, se crea una sola fuente de datos y se entrega a todos.
 
-El inconveniente es el del apartado 7.5: alguien tiene que crear toda la cadena. Hilt es ese alguien.
+El inconveniente es el del apartado 6.5: alguien tiene que crear toda la cadena. Hilt es ese alguien.
 
-### 8.2 Añadir Hilt al proyecto
+### 7.2 Añadir Hilt al proyecto
 
 Hilt genera código al compilar: lee las anotaciones (`@Inject`, `@Module`...) y escribe las clases que crean los objetos. Ese trabajo lo hace KSP (*Kotlin Symbol Processing*), una herramienta que procesa el código Kotlin durante la compilación. Por eso hay que añadir dos *plugins* además de las librerías.
 
@@ -1750,13 +1716,13 @@ dependencies {
 
 - **`hilt-android`** es la librería con las anotaciones y el código de Hilt.
 - **`ksp("...hilt-compiler...")`** es el generador de código. Va con `ksp` en lugar de `implementation` porque no forma parte de la aplicación: solo se usa al compilar.
-- **`hilt-lifecycle-viewmodel-compose`** trae `hiltViewModel()`, la función de Compose que obtiene un ViewModel creado por Hilt (apartado 8.9).
+- **`hilt-lifecycle-viewmodel-compose`** trae `hiltViewModel()`, la función de Compose que obtiene un ViewModel creado por Hilt (apartado 7.9).
 
 Pulsa **Sync Now**. La versión de `hilt-android` y la de `hilt-compiler` deben ser la misma, y la del *plugin* también.
 
 > **Versiones.** Estas versiones se han probado con Android Gradle Plugin 9.4 y Kotlin 2.2.10. Si tu proyecto usa otras, busca las más recientes en la [documentación de Hilt](https://developer.android.com/training/dependency-injection/hilt-android) y en la [página de KSP](https://github.com/google/ksp/releases). Si al sincronizar aparece un error con `ksp`, lo más habitual es que su versión no sea compatible con la de Android Gradle Plugin.
 
-### 8.3 La clase Application
+### 7.3 La clase Application
 
 Hilt necesita un lugar donde guardar los objetos que comparte toda la aplicación, y ese lugar es la clase `Application`: un objeto que Android crea al arrancar la aplicación, antes que cualquier `Activity`, y que dura mientras la aplicación esté abierta. Por defecto no hace falta escribirla, pero para Hilt hay que crear una propia. Crea `ColoresApp.kt` en el paquete principal:
 
@@ -1780,7 +1746,7 @@ Android tiene que saber que debe usar esta clase. En `AndroidManifest.xml`, aña
 
 El punto delante de `ColoresApp` indica que la clase está en el paquete de la aplicación. Si se olvida este atributo, la aplicación se cierra al arrancar con un error que dice que la `Activity` debe estar asociada a una aplicación con `@HiltAndroidApp`.
 
-### 8.4 La Activity
+### 7.4 La Activity
 
 Cada `Activity` que use objetos de Hilt (directamente o a través de sus composables) se marca con `@AndroidEntryPoint`:
 
@@ -1801,7 +1767,7 @@ class MainActivity : ComponentActivity() {
 
 Solo cambia la anotación. `@AndroidEntryPoint` conecta la `Activity` con el contenedor de Hilt, y es lo que permite que `hiltViewModel()` funcione en los composables que se dibujan dentro de ella.
 
-### 8.5 Clases que Hilt sabe crear
+### 7.5 Clases que Hilt sabe crear
 
 Para que Hilt sepa crear una clase, se marca su constructor con `@Inject`. Para escribir la anotación en el constructor hay que escribir también la palabra `constructor`:
 
@@ -1819,14 +1785,14 @@ Los cuatro casos de uso, la implementación del repositorio y la fuente de datos
 
 ```kotlin
 class ColoresDataSource @Inject constructor() {
-    // ... las dos listas del apartado 7.3
+    // ... las dos listas del apartado 6.3
 }
 
 class ColorRepositoryImpl @Inject constructor(
     private val dataSource: ColoresDataSource,
     private val dispatcher: CoroutineDispatcher
 ) : ColorRepository {
-    // ... las funciones del apartado 7.3
+    // ... las funciones del apartado 6.3
 }
 ```
 
@@ -1839,7 +1805,7 @@ Con esto Hilt conoce la cadena casi entera. Le faltan dos piezas, que no puede d
 
 Las dos se resuelven con módulos.
 
-### 8.6 Interfaces: módulos con Binds
+### 7.6 Interfaces: módulos con Binds
 
 Un módulo es una clase donde se le explica a Hilt cómo obtener los objetos que no puede crear con `@Inject constructor`. Se escribe en el paquete `di` (*dependency injection*), en el archivo `AppModule.kt`:
 
@@ -1861,7 +1827,7 @@ Hilt sabe crear `ColorRepositoryImpl` porque tiene `@Inject constructor`; con `@
 
 Este es el único sitio de toda la aplicación donde aparece la relación entre la interfaz y su implementación. En la UD6, cuando exista un repositorio con Room, bastará con cambiar `ColorRepositoryImpl` por la nueva clase en esta función.
 
-### 8.7 Objetos que no son nuestros: Provides
+### 7.7 Objetos que no son nuestros: Provides
 
 `@Binds` sirve para asociar una interfaz con una clase nuestra que tiene `@Inject constructor`. Para objetos de librerías, que no podemos anotar, se usa `@Provides`: una función que crea el objeto y lo devuelve. En el mismo archivo `AppModule.kt`:
 
@@ -1881,11 +1847,11 @@ Cuando alguien pida un `CoroutineDispatcher`, Hilt llamará a `provideDispatcher
 
 ¿Por qué recibir el `dispatcher` en lugar de escribir `Dispatchers.IO` dentro del repositorio? Por el mismo motivo que cualquier dependencia: en un test se le puede pasar un `dispatcher` de pruebas que ejecuta las corrutinas al instante, sin hilos reales.
 
-### 8.8 Una sola instancia: Singleton
+### 7.8 Una sola instancia: Singleton
 
 Por defecto, Hilt crea un objeto nuevo cada vez que alguien lo pide. Cada caso de uso recibiría su propio `ColorRepositoryImpl`, y cada uno de esos repositorios recibiría su propio `ColoresDataSource`, con su propia lista de colores.
 
-El resultado sería el problema del apartado 8.1: `AnadirColorUseCase` añadiría el color a una lista, y `ObtenerMisColoresUseCase` leería de otra, que no lo tiene. Al pulsar «+», la lista no cambiaría.
+El resultado sería el problema del apartado 7.1: `AnadirColorUseCase` añadiría el color a una lista, y `ObtenerMisColoresUseCase` leería de otra, que no lo tiene. Al pulsar «+», la lista no cambiaría.
 
 La fuente de datos tiene que ser única. Se marca con `@Singleton`:
 
@@ -1902,7 +1868,7 @@ La implementación del repositorio no necesita `@Singleton`: no guarda datos pro
 
 > **La regla.** Lleva `@Singleton` todo objeto que guarde datos que deban compartirse (la fuente de datos, y en la UD6 la base de datos) o que sea costoso de crear. Lo que solo pasa llamadas de un sitio a otro (casos de uso, repositorios sin datos propios) no lo necesita.
 
-### 8.9 El ViewModel con Hilt
+### 7.9 El ViewModel con Hilt
 
 Falta la última pieza: que Hilt cree el ViewModel con sus cuatro casos de uso. El ViewModel lleva dos anotaciones:
 
@@ -1914,7 +1880,7 @@ class ColoresViewModel @Inject constructor(
     private val anadirColor: AnadirColorUseCase,
     private val borrarColor: BorrarColorUseCase
 ) : ViewModel() {
-    // ... igual que en el apartado 7.5
+    // ... igual que en el apartado 6.5
 }
 ```
 
@@ -1927,7 +1893,7 @@ val viewModel: ColoresViewModel = hiltViewModel()
 val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 ```
 
-El `import` es `androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel`, de la librería `hilt-lifecycle-viewmodel-compose` del apartado 8.2. `hiltViewModel()` pide el ViewModel a Hilt, que sabe crearlo con sus parámetros. Es la función que hay que usar con cualquier ViewModel marcado con `@HiltViewModel`.
+El `import` es `androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel`, de la librería `hilt-lifecycle-viewmodel-compose` del apartado 7.2. `hiltViewModel()` pide el ViewModel a Hilt, que sabe crearlo con sus parámetros. Es la función que hay que usar con cualquier ViewModel marcado con `@HiltViewModel`.
 
 Se mantiene la regla del apartado 2.3: `hiltViewModel()` se llama en `AppNavegacion`, fuera del `NavHost`, para que todas las pantallas compartan el mismo ViewModel. Dentro de un `composable(...)` del `NavHost`, `hiltViewModel()` crea un ViewModel por destino.
 
@@ -1940,7 +1906,7 @@ Con esto, al abrir la aplicación ocurre lo siguiente, sin una sola línea que c
 5. El `ColoresDataSource` es `@Singleton`: lo crea la primera vez y después entrega siempre el mismo. El `CoroutineDispatcher` lo obtiene llamando a `provideDispatcher()`.
 6. Con todo creado, Hilt construye el ViewModel y se lo entrega a `AppNavegacion`.
 
-### 8.10 Resumen de anotaciones
+### 7.10 Resumen de anotaciones
 
 | Anotación | Dónde va | Qué hace |
 |---|---|---|
@@ -1953,7 +1919,7 @@ Con esto, al abrir la aplicación ocurre lo siguiente, sin una sola línea que c
 | `@Singleton` | Clase con `@Inject constructor`, o función `@Provides` | Hilt crea un único objeto para toda la aplicación |
 | `@HiltViewModel` | Un ViewModel con `@Inject constructor` | Hilt crea el ViewModel; se obtiene con `hiltViewModel()` |
 
-### 8.11 Errores frecuentes
+### 7.11 Errores frecuentes
 
 Muchos errores de Hilt aparecen al compilar, no al ejecutar: es una ventaja, porque Android Studio avisa antes de probar la aplicación. Los mensajes son largos; lo importante suele estar en la primera línea que empieza por `[Dagger/...]`.
 
@@ -1965,15 +1931,15 @@ Muchos errores de Hilt aparecen al compilar, no al ejecutar: es una ventaja, por
 | Al arrancar, la aplicación se cierra al obtener el ViewModel | Falta `@AndroidEntryPoint` en `MainActivity` |
 | La aplicación se cierra al abrir una pantalla cuyo ViewModel se obtiene dentro de un `composable(...)` del `NavHost` | Se ha usado `viewModel()` en lugar de `hiltViewModel()` |
 | Al pulsar «+», el color no aparece en la lista | La fuente de datos no tiene `@Singleton`: el caso de uso de añadir y el de leer usan listas distintas |
-| Al sincronizar: error en el *plugin* `com.google.devtools.ksp` | La versión de KSP no es compatible con la de Android Gradle Plugin (apartado 8.2) |
+| Al sincronizar: error en el *plugin* `com.google.devtools.ksp` | La versión de KSP no es compatible con la de Android Gradle Plugin (apartado 7.2) |
 
 ---
 
-## 9. La aplicación completa
+## 8. La aplicación completa
 
-Este apartado reúne el código final de la app de colores. Los archivos de la UD4 que no aparecen aquí (`BarraSuperior.kt`, `MenuLateral.kt`, `Pantallas.kt`) no cambian, salvo la línea `package`, que pasa a ser `com.ejemplo.navegacion.ui` al moverlos a ese paquete (apartado 7.6).
+Este apartado reúne el código final de la app de colores. Los archivos de la UD4 que no aparecen aquí (`BarraSuperior.kt`, `MenuLateral.kt`, `Pantallas.kt`) no cambian, salvo la línea `package`, que pasa a ser `com.ejemplo.navegacion.ui` al moverlos a ese paquete (apartado 6.6).
 
-### 9.1 Gradle y manifiesto
+### 8.1 Gradle y manifiesto
 
 **`build.gradle.kts (Project: ...)`**:
 
@@ -2006,9 +1972,9 @@ dependencies {
 }
 ```
 
-**`AndroidManifest.xml`**: el atributo `android:name=".ColoresApp"` en `<application>` (apartado 8.3).
+**`AndroidManifest.xml`**: el atributo `android:name=".ColoresApp"` en `<application>` (apartado 7.3).
 
-### 9.2 Capa de dominio
+### 8.2 Capa de dominio
 
 **`domain/model/ColorItem.kt`**:
 
@@ -2093,7 +2059,7 @@ class BorrarColorUseCase @Inject constructor(
 
 > El `import` de `@Inject` es `javax.inject.Inject`, y el de `Random`, `kotlin.random.Random`.
 
-### 9.3 Capa de datos
+### 8.3 Capa de datos
 
 **`data/datasource/ColoresDataSource.kt`**:
 
@@ -2172,7 +2138,7 @@ private fun ColorItem.toColorFila() = ColorFila(
 )
 ```
 
-### 9.4 Inyección de dependencias
+### 8.4 Inyección de dependencias
 
 **`ColoresApp.kt`**:
 
@@ -2224,7 +2190,7 @@ class MainActivity : ComponentActivity() {
 }
 ```
 
-### 9.5 Capa de presentación
+### 8.5 Capa de presentación
 
 **`ui/viewmodel/ColoresUiState.kt`**:
 
@@ -2387,7 +2353,7 @@ fun AppNavegacion() {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
-    // Un único ViewModel para todas las pantallas (apartados 2.3 y 8.9)
+    // Un único ViewModel para todas las pantallas (apartados 2.3 y 7.9)
     val viewModel: ColoresViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -2534,7 +2500,7 @@ fun AppNavegacion() {
 }
 ```
 
-### 9.6 Recorrido de una acción por las capas
+### 8.6 Recorrido de una acción por las capas
 
 Así viaja la pulsación del botón «+» por todas las piezas de la unidad:
 
@@ -2554,39 +2520,75 @@ Ningún paso conoce más de lo necesario: la pantalla no sabe que hay casos de u
 
 ---
 
-## 10. Actividades
+## 9. Actividades
 
-### 10.1 Actividad 1: StateFlow y corrutinas
+### 9.1 Actividad 1: Mis libros y Biblioteca
 
-Continúa el proyecto `NavegacionBasica` con las secciones «Mis colores» y «Paleta» del apartado 2. Si en la actividad del apartado 3 hiciste también las de libros, aplica cada ejercicio a las dos.
+Continúa el proyecto `NavegacionBasica` de la actividad 2 de la UD4 (app de colores con barra superior, menú lateral y barra inferior). Se le añaden dos secciones con libros, siguiendo los pasos del apartado 2: «Mis libros», con los libros del usuario, que se pueden añadir y eliminar, y «Biblioteca», con libros comunes que solo se consultan.
 
-**Parte A. StateFlow (apartado 5)**
+**El modelo y el repositorio**
+
+1. Crea la `data class Libro` con `id` (con un `UUID` por defecto), `titulo` y `autor`.
+2. Crea el `object LibroRepository` con una lista de libros de la biblioteca (`listOf`, al menos cinco) y otra de libros propios (`mutableListOf`, al menos dos), y las funciones para leer las dos, añadir un libro y borrarlo.
+
+**El estado y el ViewModel**
+
+3. Añade la dependencia `lifecycle-viewmodel-compose`. Crea `LibrosUiState` con las dos listas y `LibrosViewModel` con `mutableStateOf`, que las cargue en `init` y tenga las funciones `onAnadirLibro(titulo, autor)` y `onBorrarLibro(id)`.
+4. Obtén el ViewModel en `AppNavegacion`, fuera del `NavHost`.
+
+**Las dos secciones**
+
+5. Crea `ListaLibros` y `TarjetaLibro`. La tarjeta muestra el título en negrita y el autor debajo. `ListaLibros` recibe la lista, un aviso opcional y la lambda `onLibroClick`.
+6. Añade las rutas `MIS_LIBROS` y `BIBLIOTECA`, y pon las dos secciones en `seccionesMenu` de forma que aparezcan en la barra inferior. Elige un icono para cada una.
+7. Añade los dos destinos al `NavHost` y sus títulos al `when`. La Biblioteca muestra un aviso al principio de la lista.
+
+**El detalle**
+
+8. Añade la ruta `"libro/{libroId}/{editable}"` con su función, y crea `PantallaDetalleLibro`, que muestra el título y el autor. El botón «Eliminar» solo aparece cuando `editable` es `true`.
+9. Haz que las tarjetas abran el detalle: con `editable = true` desde «Mis libros» y con `false` desde la Biblioteca.
+
+**Añadir libros**
+
+10. Añade un botón «+» que solo aparezca en «Mis libros». Al pulsarlo, se abre un `AlertDialog` (UD3, apartado 7) con dos `OutlinedTextField`, título y autor, y los botones «Cancelar» y «Añadir». El diálogo se muestra mientras una variable de estado `mostrarDialogo` de `AppNavegacion` vale `true`.
+11. Al pulsar «Añadir», si los dos campos tienen texto, llama a `viewModel.onAnadirLibro(...)` y cierra el diálogo. Si alguno está vacío, márcalo con `isError` y no lo cierres.
+12. Pon sobre el icono de «Mis libros» de la barra inferior un contador con el número de libros propios.
+
+**Comprobaciones**
+
+13. Añade dos libros, elimina uno y comprueba que la lista y el contador se actualizan.
+14. Comprueba que un libro de la Biblioteca no se puede eliminar. Después, cambia temporalmente la navegación de la Biblioteca a `editable = true`, pulsa «Eliminar» en un libro común y explica por qué no desaparece de la lista. Deja el código como estaba.
+
+### 9.2 Actividad 2: StateFlow y corrutinas
+
+Continúa el proyecto `NavegacionBasica` con las secciones «Mis colores» y «Paleta» del apartado 2. Si en la actividad 1 hiciste también las de libros, aplica cada ejercicio a las dos.
+
+**Parte A. StateFlow (apartado 4)**
 
 1. Cambia el ViewModel para que use `MutableStateFlow` privado, `StateFlow` público y `update`.
 2. Añade la dependencia `lifecycle-runtime-compose` y lee el estado en `AppNavegacion` con `collectAsStateWithLifecycle()`.
 3. Intenta escribir `viewModel.uiState.value = ColoresUiState()` en `AppNavegacion`. ¿Compila? Explica por qué y quita esa línea.
 
-**Parte B. Corrutinas (apartado 6)**
+**Parte B. Corrutinas (apartado 5)**
 
 4. Añade `Thread.sleep(2000)` a `getMisColores()` del repositorio, ejecuta la app y pulsa «+». Intenta abrir el menú lateral mientras tanto. Anota qué ocurre.
 5. Cambia las cuatro funciones del repositorio a `suspend`, con `withContext(Dispatchers.IO)` y `delay(500)` en lugar de `Thread.sleep`. Lanza las llamadas del ViewModel con `viewModelScope.launch` y repite la prueba anterior.
 6. Añade `cargando` al estado y muestra un `LinearProgressIndicator` encima de las listas mientras vale `true`.
 7. Al arrancar, la carga inicial tarda un segundo porque las dos listas se leen una detrás de otra. Escribe en un comentario del ViewModel cuánto tardaría si cada lectura durase dos segundos.
 
-### 10.2 Actividad 2: Clean Architecture y Hilt
+### 9.3 Actividad 3: Clean Architecture y Hilt
 
-Continúa el proyecto de la actividad 1.
+Continúa el proyecto de la actividad 2.
 
-**Parte A. Capas (apartado 7)**
+**Parte A. Capas (apartado 6)**
 
-1. Crea los paquetes `data`, `domain`, `di` y `ui` con la estructura del apartado 7.6, y mueve los archivos de la UD4 a `ui` con **Refactor → Move...**.
+1. Crea los paquetes `data`, `domain`, `di` y `ui` con la estructura del apartado 6.6, y mueve los archivos de la UD4 a `ui` con **Refactor → Move...**.
 2. Mueve `ColorItem` a `domain.model` y crea la interfaz `ColorRepository` en `domain.repository`.
 3. Crea en `data` la fuente de datos (con `ColorFila`, guardando el valor como texto `"#RRGGBB"`) y `ColorRepositoryImpl`, con las funciones de conversión.
 4. Crea los cuatro casos de uso con `operator fun invoke`. La regla para crear un color nuevo debe estar en `AnadirColorUseCase`.
 5. Cambia el ViewModel para que reciba los casos de uso por el constructor.
 6. Revisa los `import` de todos los archivos de `domain` y comprueba que ninguno importa nada de `ui` ni de `data`.
 
-**Parte B. Hilt (apartado 8)**
+**Parte B. Hilt (apartado 7)**
 
 7. Añade los *plugins* y las dependencias de Hilt y KSP, y sincroniza.
 8. Crea la clase `Application` con `@HiltAndroidApp`, regístrala en el manifiesto y marca `MainActivity` con `@AndroidEntryPoint`.
@@ -2599,13 +2601,13 @@ Continúa el proyecto de la actividad 1.
 **Parte C. Comprobaciones**
 
 14. Gira el móvil en «Mis colores» después de añadir dos colores. ¿Se conservan? ¿Por qué?
-15. Rellena una tabla como la del apartado 9.6 con el recorrido de la acción «Eliminar» desde el detalle: orden, capa, pieza y qué hace.
+15. Rellena una tabla como la del apartado 8.6 con el recorrido de la acción «Eliminar» desde el detalle: orden, capa, pieza y qué hace.
 
-### 10.3 Actividad 3: Películas con MVVM, casos de uso y Hilt
+### 9.4 Actividad 4: Películas con MVVM, casos de uso y Hilt
 
 Continúa el proyecto `Peliculas` de las actividades 2 y 3 de la UD3 (lista, detalle y CRUD con diálogos y `Snackbar`).
 
-**Parte A. Navegación y dos listas (UD4 y apartado 3)**
+**Parte A. Navegación y dos listas (UD4 y apartado 2)**
 
 1. Cambia la navegación con estado por un `NavHost`, como en el apartado 4.6 de la UD4, con las rutas `MIS_PELICULAS`, `CARTELERA` y `DETALLE` (`"detalle/{peliculaId}/{editable}"`).
 2. Añade al repositorio una lista fija de películas comunes («Cartelera») con `listOf`, y al `UiState` una segunda lista para ellas. Obtén el ViewModel una sola vez, fuera del `NavHost`.
@@ -2613,20 +2615,20 @@ Continúa el proyecto `Peliculas` de las actividades 2 y 3 de la UD3 (lista, det
 4. El detalle recibe `editable` en la ruta: desde «Mis películas» se abre con `true` y muestra Editar y Eliminar; desde «Cartelera», con `false`, y no los muestra.
 5. Añade una barra inferior (UD4, apartado 8) con las dos secciones y el botón «+» solo en «Mis películas».
 
-**Parte B. StateFlow y corrutinas (apartados 5 y 6)**
+**Parte B. StateFlow y corrutinas (apartados 4 y 5)**
 
 6. Cambia el ViewModel para que exponga el estado con `StateFlow` y léelo con `collectAsStateWithLifecycle()`.
 7. Cambia las funciones del repositorio a `suspend`, con `withContext(Dispatchers.IO)` y un `delay` que simule el acceso a los datos. Llama a todas desde el ViewModel con `viewModelScope.launch`.
 8. Añade `cargando` al estado y muestra un indicador de progreso mientras vale `true`.
 9. Comprueba que los diálogos de alta, edición y borrado de la UD3 y el `Snackbar` siguen funcionando.
 
-**Parte C. Clean Architecture (apartado 7)**
+**Parte C. Clean Architecture (apartado 6)**
 
 10. Organiza el proyecto en los paquetes `data`, `domain`, `di` y `ui`.
 11. Crea la interfaz `PeliculaRepository` en el dominio y su implementación en datos. La implementación guarda las películas en una fuente de datos con un formato distinto al del modelo del dominio (por ejemplo, la duración como texto `"2h 15min"` en lugar de minutos) y las convierte.
 12. Crea un caso de uso por cada operación del CRUD y uno para la cartelera. Pon en el caso de uso de alta alguna regla de la aplicación (por ejemplo, que el título no esté vacío ni repetido) y haz que el ViewModel muestre un mensaje si no se cumple.
 
-**Parte D. Hilt (apartado 8)**
+**Parte D. Hilt (apartado 7)**
 
 13. Configura Hilt en el proyecto (`Application`, `Activity`, `@Inject constructor`, módulos y `@HiltViewModel`).
 14. Decide qué clases necesitan `@Singleton` y justifícalo en un comentario sobre cada una.
