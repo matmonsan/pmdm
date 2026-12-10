@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="410" viewBox="0 0 900 410" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#37474F"/>
+    </marker>
+  </defs>
+  <rect width="900" height="410" fill="#FFFFFF"/>
+
+  <!-- Contenedor de Hilt -->
+  <rect x="10" y="20" width="880" height="300" rx="16" fill="#FAFAFA" stroke="#90A4AE" stroke-width="2" stroke-dasharray="8 5"/>
+  <text x="450" y="50" text-anchor="middle" font-size="15" fill="#37474F"><tspan font-family="Consolas, Menlo, monospace" font-weight="bold">ColoresApp</tspan> con <tspan font-family="Consolas, Menlo, monospace">@HiltAndroidApp</tspan>: el contenedor de Hilt para toda la aplicación</text>
+
+  <!-- AppNavegacion -->
+  <rect x="25" y="90" width="170" height="190" rx="12" fill="#E3F2FD" stroke="#1565C0" stroke-width="2"/>
+  <text x="110" y="120" text-anchor="middle" font-size="14" font-weight="bold" font-family="Consolas, Menlo, monospace" fill="#0D47A1">AppNavegacion</text>
+  <text x="110" y="150" text-anchor="middle" font-size="13" font-family="Consolas, Menlo, monospace" fill="#0D47A1">hiltViewModel()</text>
+  <line x1="40" y1="180" x2="180" y2="180" stroke="#90CAF9"/>
+  <text x="110" y="205" text-anchor="middle" font-size="12" fill="#0D47A1">se dibuja dentro de</text>
+  <text x="110" y="225" text-anchor="middle" font-size="12" font-family="Consolas, Menlo, monospace" fill="#0D47A1">MainActivity</text>
+  <text x="110" y="245" text-anchor="middle" font-size="12" font-family="Consolas, Menlo, monospace" fill="#0D47A1">@AndroidEntryPoint</text>
+
+  <!-- ColoresViewModel -->
+  <rect x="250" y="90" width="170" height="190" rx="12" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+  <text x="335" y="120" text-anchor="middle" font-size="14" font-weight="bold" font-family="Consolas, Menlo, monospace" fill="#1B5E20">ColoresViewModel</text>
+  <text x="335" y="150" text-anchor="middle" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1B5E20">@HiltViewModel</text>
+  <text x="262" y="180" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1B5E20">@Inject constructor(</text>
+  <text x="272" y="200" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1B5E20">repositorio:</text>
+  <text x="272" y="220" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1B5E20">ColorRepository</text>
+  <text x="262" y="240" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1B5E20">)</text>
+
+  <!-- ColorRepository -->
+  <rect x="475" y="90" width="170" height="190" rx="12" fill="#FFF8E1" stroke="#F9A825" stroke-width="2"/>
+  <text x="560" y="120" text-anchor="middle" font-size="14" font-weight="bold" font-family="Consolas, Menlo, monospace" fill="#BF360C">ColorRepository</text>
+  <text x="560" y="145" text-anchor="middle" font-size="12" fill="#BF360C">interfaz</text>
+  <text x="560" y="185" text-anchor="middle" font-size="12" fill="#BF360C">no tiene constructor:</text>
+  <text x="560" y="205" text-anchor="middle" font-size="12" fill="#BF360C">Hilt necesita saber</text>
+  <text x="560" y="225" text-anchor="middle" font-size="12" fill="#BF360C">qué clase entregar</text>
+
+  <!-- ColorRepositoryImpl -->
+  <rect x="700" y="90" width="175" height="190" rx="12" fill="#ECEFF1" stroke="#455A64" stroke-width="2"/>
+  <text x="787" y="120" text-anchor="middle" font-size="14" font-weight="bold" font-family="Consolas, Menlo, monospace" fill="#263238">ColorRepositoryImpl</text>
+  <text x="787" y="150" text-anchor="middle" font-size="12" font-family="Consolas, Menlo, monospace" fill="#263238">@Singleton</text>
+  <text x="787" y="172" text-anchor="middle" font-size="12" font-family="Consolas, Menlo, monospace" fill="#263238">@Inject constructor()</text>
+  <text x="787" y="210" text-anchor="middle" font-size="12" fill="#263238">no necesita nada;</text>
+  <text x="787" y="230" text-anchor="middle" font-size="12" fill="#263238">Hilt crea uno solo y</text>
+  <text x="787" y="250" text-anchor="middle" font-size="12" fill="#263238">entrega siempre ese</text>
+
+  <!-- Flechas -->
+  <text x="222" y="178" text-anchor="middle" font-size="12" fill="#37474F">pide</text>
+  <line x1="197" y1="192" x2="247" y2="192" stroke="#37474F" stroke-width="2.5" marker-end="url(#f)"/>
+  <text x="447" y="178" text-anchor="middle" font-size="12" fill="#37474F">necesita</text>
+  <line x1="422" y1="192" x2="472" y2="192" stroke="#37474F" stroke-width="2.5" marker-end="url(#f)"/>
+  <text x="672" y="178" text-anchor="middle" font-size="12" font-family="Consolas, Menlo, monospace" fill="#37474F">@Binds</text>
+  <line x1="647" y1="192" x2="697" y2="192" stroke="#37474F" stroke-width="2.5" marker-end="url(#f)"/>
+  <text x="672" y="212" text-anchor="middle" font-size="10" fill="#37474F">AppModule</text>
+
+  <text x="450" y="355" text-anchor="middle" font-size="14" fill="#263238">Hilt sigue las flechas para saber qué necesita cada clase y crea los objetos en sentido contrario:</text>
+  <text x="450" y="378" text-anchor="middle" font-size="14" fill="#263238">primero <tspan font-family="Consolas, Menlo, monospace">ColorRepositoryImpl</tspan>, después el ViewModel con él, y lo entrega a <tspan font-family="Consolas, Menlo, monospace">AppNavegacion</tspan>.</text>
+</svg>
