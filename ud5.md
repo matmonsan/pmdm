@@ -34,12 +34,14 @@ description: "<strong>Módulo:</strong> Programación Multimedia y Dispositivos 
 | [MVP](#33-mvp-modelo-vista-presentador) | Modelo, Vista, Presentador. El presentador llama a la vista a través de una interfaz. |
 | [MVVM](#34-mvvm-modelo-vista-viewmodel) | Modelo, Vista, ViewModel. La vista observa el estado del ViewModel; el ViewModel no conoce la vista. |
 | [Elementos comunes](#2-dos-listas-elementos-propios-y-elementos-comunes) | Datos iguales para todos los usuarios, que solo se pueden consultar. |
-| [Corrutina](#4-corrutinas) | Tarea que puede esperar sin bloquear el hilo en el que se ejecuta. |
-| [`suspend`](#41-funciones-suspend) | Marca una función que puede esperar. Solo se puede llamar desde una corrutina o desde otra función `suspend`. |
-| [`viewModelScope`](#42-lanzar-una-corrutina-desde-el-viewmodel) | Ámbito de corrutinas del ViewModel. Sus corrutinas se cancelan cuando el ViewModel se destruye. |
-| [`launch`](#42-lanzar-una-corrutina-desde-el-viewmodel) | Empieza una corrutina dentro de un ámbito. |
-| [`Dispatchers`](#43-en-qué-hilo-se-ejecuta) | Indican en qué hilo se ejecuta una corrutina: `Main`, `IO` o `Default`. |
-| [`withContext`](#43-en-qué-hilo-se-ejecuta) | Ejecuta un bloque en otro hilo y devuelve su resultado. |
+| [Corrutina](#qué-es-una-corrutina) | Bloque de código que puede pausarse mientras espera, sin bloquear el hilo, y continuar después por donde iba. |
+| [`suspend`](#funciones-suspend) | Marca una función que puede esperar. Solo se puede llamar desde una corrutina o desde otra función `suspend`. |
+| [`viewModelScope`](#lanzar-corrutinas-desde-el-viewmodel) | Ámbito de corrutinas del ViewModel. Sus corrutinas se cancelan cuando el ViewModel se destruye. |
+| [`launch`](#qué-es-una-corrutina) | Empieza una corrutina dentro de un ámbito y vuelve enseguida, sin esperar a que termine. |
+| [`runBlocking`](#qué-es-una-corrutina) | Crea una corrutina y bloquea el hilo hasta que termina. Solo se usa en ejemplos y pruebas, nunca en una aplicación Android. |
+| [`async` y `await()`](#hacer-dos-cosas-a-la-vez-async-y-await) | `async` empieza una corrutina que calcula un resultado; `await()` espera ese resultado. Sirven para hacer varias tareas a la vez. |
+| [`Dispatchers`](#cambiar-de-hilo-con-withcontext) | Indican en qué hilo se ejecuta una corrutina: `Main`, `IO` o `Default`. |
+| [`withContext`](#cambiar-de-hilo-con-withcontext) | Ejecuta un bloque en otro hilo y devuelve su resultado. |
 | [`StateFlow`](#51-mutablestateflow-y-stateflow) | Contenedor de un valor que avisa a quien lo observa cada vez que cambia. Es de solo lectura. |
 | [`MutableStateFlow`](#51-mutablestateflow-y-stateflow) | Versión modificable de `StateFlow`. Se guarda como privada dentro del ViewModel. |
 | [`update { }`](#52-cambiar-el-estado-con-update) | Cambia el valor de un `MutableStateFlow` a partir del valor actual. |
@@ -1014,7 +1016,7 @@ Los tres cambios mejoran la organización interna. Lo que se ve en pantalla no c
 
 | Apartado | Qué cambia en la app de colores | Qué se comprueba al ejecutar |
 |---|---|---|
-| 4.5 | `ColorRepository` tarda medio segundo en cada operación | Aparece una barra de carga y la app sigue respondiendo |
+| 4.3 | `ColorRepository` tarda medio segundo en cada operación | Aparece una barra de carga y la app sigue respondiendo |
 | 5.4 | `ColoresViewModel` expone el estado con `StateFlow` | Todo funciona igual que antes |
 | 6.6 | Paquetes por capas; `ColorRepository` pasa a interfaz y se implementa en `ColorRepositoryImpl` | La app se cierra al arrancar: nadie crea el repositorio |
 | 7.8 | Hilt crea el repositorio y el ViewModel | La app vuelve a funcionar |
@@ -1023,7 +1025,205 @@ Los tres cambios mejoran la organización interna. Lo que se ve en pantalla no c
 
 ## 4. Corrutinas
 
-Leer de una base de datos o de internet tarda, y no se sabe cuánto. Si esa espera se hace en el hilo principal, el mismo que dibuja la pantalla y atiende los toques, la aplicación se queda congelada: no se dibuja nada y los botones no responden. Es lo que ocurre con `Thread.sleep`:
+Un programa ejecuta sus instrucciones en un hilo, una detrás de otra. Cuando una instrucción tiene que esperar (leer un archivo, consultar una base de datos, descargar algo de internet), el hilo se queda parado hasta que termina, y mientras tanto no puede hacer nada más. Las corrutinas permiten esperar sin dejar el hilo parado.
+
+El apartado 4.1 explica qué son las corrutinas con programas Kotlin sencillos, sin Android. El apartado 4.2 las aplica a una aplicación Android: el ViewModel y el repositorio.
+
+### 4.1 Corrutinas en Kotlin
+
+Los ejemplos de este apartado son programas con una función `main` y se pueden ejecutar en [Kotlin Playground](https://play.kotlinlang.org), que ya incluye la librería de corrutinas. Todos necesitan la línea `import kotlinx.coroutines.*` al principio del archivo; se muestra en algunos ejemplos y en el resto se omite.
+
+#### Qué es una corrutina
+
+Una corrutina es un bloque de código que se ejecuta de arriba abajo, como cualquier otro, pero que puede pausarse mientras espera y continuar después por donde iba. Mientras está pausada, el hilo queda libre para ejecutar otras cosas, por ejemplo otras corrutinas.
+
+```kotlin
+import kotlinx.coroutines.*
+
+fun main() = runBlocking {
+    launch {
+        delay(1000)
+        println("Mundo")
+    }
+    println("Hola")
+}
+```
+
+El programa escribe `Hola` y, un segundo después, `Mundo`:
+
+```text
+Hola
+Mundo
+```
+
+- **`runBlocking { ... }`** crea una corrutina y hace que `main` espere a que terminen todas las corrutinas que hay dentro. Solo se usa en ejemplos y en pruebas, para poder ejecutar corrutinas desde un `main`; en una aplicación Android no se usa nunca, porque bloquea el hilo.
+- **`launch { ... }`** empieza una corrutina nueva con el código de las llaves y vuelve enseguida, sin esperar a que termine. Por eso se ejecuta `println("Hola")` antes que `println("Mundo")`.
+- **`delay(1000)`** pausa la corrutina durante un segundo sin bloquear el hilo.
+
+#### Esperar sin bloquear el hilo
+
+La diferencia entre `delay` y `Thread.sleep` se ve con dos corrutinas que trabajan a la vez:
+
+```kotlin
+import kotlinx.coroutines.*
+
+fun main() = runBlocking {
+    launch {
+        repeat(3) { i ->
+            println("Tarea A: $i")
+            delay(500)
+        }
+    }
+    launch {
+        repeat(3) { i ->
+            println("Tarea B: $i")
+            delay(500)
+        }
+    }
+}
+```
+
+```text
+Tarea A: 0
+Tarea B: 0
+Tarea A: 1
+Tarea B: 1
+Tarea A: 2
+Tarea B: 2
+```
+
+Las dos corrutinas se ejecutan en el mismo hilo. Cuando la tarea A llega a `delay(500)`, se pausa y el hilo pasa a ejecutar la tarea B; cuando B se pausa, el hilo vuelve a A. El programa tarda 1,5 segundos en total.
+
+Si se cambia `delay(500)` por `Thread.sleep(500)`, la salida pasa a ser `A: 0`, `A: 1`, `A: 2`, `B: 0`, `B: 1`, `B: 2`, y el programa tarda 3 segundos. `Thread.sleep` no pausa la corrutina: bloquea el hilo entero, y la tarea B no puede empezar hasta que A termina.
+
+#### Funciones suspend
+
+Una función que contiene una espera se marca con `suspend`:
+
+```kotlin
+suspend fun descargarPerfil(): String {
+    delay(1000)   // simula una descarga de un segundo
+    return "Ana"
+}
+
+suspend fun descargarFotos(): Int {
+    delay(1000)
+    return 12
+}
+```
+
+`suspend` indica que la función puede pausarse. `delay` solo se puede usar dentro de una función `suspend` o de una corrutina, y lo mismo ocurre con cualquier función `suspend`: si se llama desde una función normal, el compilador da el error *«Suspend function 'descargarPerfil' should be called only from a coroutine or another suspend function»*.
+
+Dentro de una corrutina, las funciones `suspend` se llaman como cualquier otra función y se ejecutan en orden:
+
+```kotlin
+fun main() = runBlocking {
+    val inicio = System.currentTimeMillis()
+    val perfil = descargarPerfil()
+    val fotos = descargarFotos()
+    println("$perfil tiene $fotos fotos")
+    println("Tiempo: ${System.currentTimeMillis() - inicio} ms")
+}
+```
+
+```text
+Ana tiene 12 fotos
+Tiempo: 2012 ms
+```
+
+El código se lee como si no hubiera esperas: `perfil` recibe el resultado de la primera descarga y, cuando termina, empieza la segunda. Por eso tarda dos segundos.
+
+#### Hacer dos cosas a la vez: async y await
+
+Las dos descargas no dependen la una de la otra, así que podrían hacerse a la vez. `launch` no sirve, porque no devuelve ningún resultado. Para eso está `async`:
+
+```kotlin
+fun main() = runBlocking {
+    val inicio = System.currentTimeMillis()
+    val perfil = async { descargarPerfil() }
+    val fotos = async { descargarFotos() }
+    println("${perfil.await()} tiene ${fotos.await()} fotos")
+    println("Tiempo: ${System.currentTimeMillis() - inicio} ms")
+}
+```
+
+```text
+Ana tiene 12 fotos
+Tiempo: 1015 ms
+```
+
+`async { ... }` empieza una corrutina, como `launch`, pero devuelve un objeto con el que recoger después su resultado. `await()` espera a que esa corrutina termine y devuelve lo que ha calculado. Las dos descargas empiezan a la vez, y el programa tarda un segundo en lugar de dos.
+
+| | `launch` | `async` |
+|---|---|---|
+| Qué devuelve | Nada que se pueda esperar con un resultado | Un objeto del que se obtiene el resultado con `await()` |
+| Para qué se usa | Tareas que hacen algo y no devuelven nada | Tareas que calculan un resultado, sobre todo varias a la vez |
+
+#### Cambiar de hilo con withContext
+
+Las corrutinas de los ejemplos anteriores se ejecutan todas en el hilo de `main`. Con `delay` da igual, porque no ocupa el hilo; pero leer un archivo o una base de datos sí lo ocupa, y conviene hacerlo en otro hilo. Los `Dispatchers` indican en qué hilos se ejecuta una corrutina, y `withContext` ejecuta un bloque en otro hilo y devuelve su resultado:
+
+```kotlin
+import kotlinx.coroutines.*
+
+suspend fun leerArchivo(): String = withContext(Dispatchers.IO) {
+    println("Leyendo en ${Thread.currentThread().name}")
+    delay(500)
+    "contenido del archivo"
+}
+
+fun main() = runBlocking {
+    println("Empieza en ${Thread.currentThread().name}")
+    val texto = leerArchivo()
+    println("Sigue en ${Thread.currentThread().name}: $texto")
+}
+```
+
+```text
+Empieza en main
+Leyendo en DefaultDispatcher-worker-1
+Sigue en main: contenido del archivo
+```
+
+`withContext(Dispatchers.IO) { ... }` ejecuta el bloque en un hilo preparado para operaciones de entrada y salida y devuelve lo que devuelve su última línea. Quien lo llama espera el resultado sin bloquearse y, al terminar, continúa en su propio hilo.
+
+| Dispatcher | Para qué |
+|---|---|
+| `Dispatchers.IO` | Base de datos, archivos, internet |
+| `Dispatchers.Default` | Cálculos largos, como ordenar listas enormes |
+| `Dispatchers.Main` | El hilo principal de una aplicación Android, el que dibuja la pantalla (apartado 4.2) |
+
+#### Ejercicios
+
+Resuelve estos ejercicios en [Kotlin Playground](https://play.kotlinlang.org). Empieza cada programa con `import kotlinx.coroutines.*`.
+
+1. Antes de ejecutarlo, escribe qué salida crees que dará este programa y en qué orden. Después ejecútalo y compara.
+
+    ```kotlin
+    fun main() = runBlocking {
+        println("1")
+        launch {
+            println("2")
+            delay(300)
+            println("3")
+        }
+        launch {
+            println("4")
+        }
+        println("5")
+    }
+    ```
+
+2. Ejecuta el ejemplo de las tareas A y B. Cambia `delay(500)` por `Thread.sleep(500)` en las dos tareas, mide el tiempo total con `System.currentTimeMillis()` y explica la diferencia.
+3. Escribe una función `suspend fun descargar(nombre: String, milisegundos: Long): String` que espere el tiempo indicado con `delay` y devuelva `"$nombre descargado"`. Desde `main`, descarga tres archivos de 1000, 1500 y 500 milisegundos uno detrás de otro y muestra el tiempo total. Después descárgalos a la vez con `async` y compara los tiempos.
+4. Intenta llamar a `descargar` desde una función normal (sin `suspend`) y copia el error que da el compilador. Explica qué significa.
+5. Haz que `descargar` trabaje en `Dispatchers.IO` con `withContext` y escribe en cada descarga el nombre del hilo con `Thread.currentThread().name`. ¿En qué hilo se escribe el resultado final en `main`?
+
+### 4.2 Corrutinas en aplicaciones Android
+
+#### El hilo principal
+
+Una aplicación Android tiene un hilo principal que dibuja la pantalla y atiende los toques del usuario. Si en ese hilo se hace algo que tarda, la aplicación se queda congelada: no se dibuja nada y los botones no responden. Es lo que ocurriría con un repositorio que tarda en leer los datos:
 
 ```kotlin
 fun getAll(): List<Elemento> {
@@ -1032,26 +1232,13 @@ fun getAll(): List<Elemento> {
 }
 ```
 
-Si la espera pasa de unos cinco segundos, Android muestra el aviso «La aplicación no responde» (ANR, *Application Not Responding*) y ofrece cerrarla. Las corrutinas permiten esperar sin bloquear el hilo, de forma que la aplicación sigue respondiendo mientras llegan los datos.
+Si el ViewModel llama a `getAll()` desde una función normal, se ejecuta en el hilo principal y la pantalla se congela dos segundos. Si la espera pasa de unos cinco segundos, Android muestra el aviso «La aplicación no responde» (ANR, *Application Not Responding*) y ofrece cerrarla.
 
-### 4.1 Funciones suspend
+La solución es la del apartado 4.1: las funciones del repositorio son `suspend`, y el ViewModel las llama desde una corrutina.
 
-Una función `suspend` puede esperar sin bloquear el hilo en el que se ejecuta. Mientras espera, el hilo queda libre para hacer otras cosas, como dibujar la pantalla; cuando la espera termina, la función continúa por donde iba.
+#### Lanzar corrutinas desde el ViewModel
 
-```kotlin
-suspend fun getAll(): List<Elemento> {
-    delay(500)   // espera medio segundo sin bloquear el hilo
-    return elementos.toList()
-}
-```
-
-`delay(500)` es la versión `suspend` de `Thread.sleep(500)`: espera el mismo tiempo, pero sin ocupar el hilo. Solo se puede usar dentro de una función `suspend`.
-
-La palabra `suspend` tiene una consecuencia: una función `suspend` solo se puede llamar desde otra función `suspend` o desde una corrutina. Si se llama desde una función normal, Android Studio la marca en rojo con el mensaje *«Suspend function 'getAll' should be called only from a coroutine or another suspend function»*.
-
-### 4.2 Lanzar una corrutina desde el ViewModel
-
-Una corrutina es una tarea que puede llamar a funciones `suspend`. Se escribe de arriba abajo, como cualquier código, pero cada vez que llega a una función que espera, se pausa sin bloquear el hilo y continúa cuando la espera termina. En el ViewModel se lanzan con `viewModelScope.launch`:
+En Android no se usa `runBlocking`. El ViewModel lanza sus corrutinas con `viewModelScope.launch`:
 
 ```kotlin
 fun onBorrar(id: String) {
@@ -1063,7 +1250,9 @@ fun onBorrar(id: String) {
 }
 ```
 
-`launch { ... }` empieza una corrutina con el código de las llaves y vuelve enseguida: `onBorrar` termina sin esperar a que la corrutina acabe, así que el botón que la ha llamado no se queda bloqueado. Dentro de la corrutina, las líneas se ejecutan en orden: primero se borra, después se lee la lista y por último se actualiza el estado. El estado se cambia igual que en la UD3, con `uiState = uiState.copy(...)`, porque la corrutina vuelve al hilo principal después de cada espera.
+`launch` funciona como en el apartado 4.1: empieza la corrutina y vuelve enseguida, así que `onBorrar` termina sin esperar y el botón que la ha llamado no se queda bloqueado. Dentro de la corrutina, las líneas se ejecutan en orden: se borra, se lee la lista y se actualiza el estado.
+
+Las corrutinas de `viewModelScope` se ejecutan en el hilo principal (`Dispatchers.Main`). Mientras esperan a una función `suspend`, el hilo queda libre para dibujar la pantalla, y al terminar la espera vuelven a él. Por eso el estado se puede cambiar igual que en la UD3, con `uiState = uiState.copy(...)`.
 
 `viewModelScope` es el ámbito de las corrutinas del ViewModel. Un ámbito decide cuánto viven sus corrutinas: las de `viewModelScope` se cancelan solas cuando el ViewModel se destruye, así que ninguna tarea sigue trabajando para una pantalla que ya no existe.
 
@@ -1087,26 +1276,18 @@ private fun cargar() {
 }
 ```
 
-### 4.3 En qué hilo se ejecuta
+#### El repositorio trabaja en otro hilo
 
-Una corrutina lanzada con `viewModelScope.launch` se ejecuta en el hilo principal. Con `delay` no importa, porque no ocupa el hilo; pero una base de datos o una conexión a internet hacen trabajo real que sí lo bloquearía, y deben hacerse en otro hilo. Los `Dispatchers` indican en qué hilo se ejecuta el código:
-
-| Dispatcher | Hilo | Para qué |
-|---|---|---|
-| `Dispatchers.Main` | El principal | Actualizar el estado y la interfaz. Es el de `viewModelScope` |
-| `Dispatchers.IO` | Hilos preparados para esperar | Base de datos, archivos, internet |
-| `Dispatchers.Default` | Hilos para cálculo | Cálculos largos, como ordenar listas enormes |
-
-Para ejecutar un bloque en otro hilo se usa `withContext`:
+Las funciones del repositorio pasan a ser `suspend`, y el trabajo que ocupa el hilo se hace en `Dispatchers.IO` con `withContext`, como en el apartado 4.1:
 
 ```kotlin
 suspend fun getAll(): List<Elemento> = withContext(Dispatchers.IO) {
-    delay(500)
+    delay(500)   // simula el tiempo de una base de datos
     elementos.toList()
 }
 ```
 
-`withContext(Dispatchers.IO) { ... }` ejecuta el bloque en un hilo de entrada y salida y devuelve lo que devuelve la última línea del bloque, en este caso la lista. Quien llama espera el resultado sin bloquearse y continúa en su propio hilo. En las funciones que no devuelven nada, el `withContext` va dentro de las llaves de la función:
+En las funciones que no devuelven nada, el `withContext` va dentro de las llaves de la función:
 
 ```kotlin
 suspend fun add(elemento: Elemento) {
@@ -1119,7 +1300,7 @@ suspend fun add(elemento: Elemento) {
 
 `withContext` va en el repositorio, no en el ViewModel. Así el repositorio se puede llamar desde el hilo principal sin riesgo: quien lo usa no tiene que acordarse de cambiar de hilo, y si el repositorio pasa a usar otro sistema de datos, sigue decidiendo él en qué hilo trabaja. Es lo que recomienda la guía de arquitectura de Android.
 
-### 4.4 Mostrar que se está cargando
+#### Mostrar que se está cargando
 
 Mientras la corrutina espera, conviene que el usuario vea que algo está pasando. El estado incluye un dato para ello:
 
@@ -1158,7 +1339,7 @@ Column(modifier = Modifier.fillMaxSize()) {
 
 `LinearProgressIndicator` sin valor de progreso dibuja una barra animada que indica que se está trabajando, sin decir cuánto falta. Se pone encima de la lista y no en su lugar, para que el usuario siga viendo los datos mientras se completa la operación.
 
-### 4.5 En la app de colores
+### 4.3 En la app de colores
 
 Antes de cambiar nada se puede ver el problema. En **`ColorRepository.kt`**, añade `Thread.sleep(2000)` al principio de `getMisColores()`, ejecuta la app, pulsa «+» e intenta abrir el menú lateral: durante dos segundos no responde. Quita el `Thread.sleep`.
 
@@ -1227,7 +1408,7 @@ class ColoresViewModel : ViewModel() {
 
 El estado se sigue guardando con `mutableStateOf`, como en la UD3: las corrutinas lanzadas con `viewModelScope.launch` se ejecutan en el hilo principal, así que pueden cambiar `uiState` igual que antes.
 
-En **`ListaColores.kt`**, `ListaColores` recibe un parámetro `cargando: Boolean` y envuelve la `LazyColumn` en una `Column` con el `LinearProgressIndicator` encima, como en el apartado 4.4 (el código completo está en el apartado 8.5). En **`AppNavegacion.kt`**, las dos llamadas a `ListaColores` reciben `cargando = uiState.cargando`.
+En **`ListaColores.kt`**, `ListaColores` recibe un parámetro `cargando: Boolean` y envuelve la `LazyColumn` en una `Column` con el `LinearProgressIndicator` encima, como en el apartado 4.2 (el código completo está en el apartado 8.5). En **`AppNavegacion.kt`**, las dos llamadas a `ListaColores` reciben `cargando = uiState.cargando`.
 
 Ejecuta la app y pulsa «+». La barra de carga aparece durante un segundo (dos esperas de medio segundo: añadir y leer) y después se ve el color nuevo. Mientras tanto, el menú lateral se abre sin problemas.
 
@@ -1333,7 +1514,7 @@ El `import` es `androidx.lifecycle.compose.collectAsStateWithLifecycle`.
 
 ### 5.4 En la app de colores
 
-`ColoresUiState`, con el `cargando` del apartado 4.5, no cambia. En **`ColoresViewModel.kt`**, las dos líneas de `uiState` con `mutableStateOf` se sustituyen por la pareja de propiedades, y en las tres funciones cada `uiState = uiState.copy(...)` pasa a ser `_uiState.update { it.copy(...) }`. Donde se leía `uiState.misColores`, dentro del ViewModel se lee `_uiState.value.misColores`. Así queda el ViewModel completo:
+`ColoresUiState`, con el `cargando` del apartado 4.3, no cambia. En **`ColoresViewModel.kt`**, las dos líneas de `uiState` con `mutableStateOf` se sustituyen por la pareja de propiedades, y en las tres funciones cada `uiState = uiState.copy(...)` pasa a ser `_uiState.update { it.copy(...) }`. Donde se leía `uiState.misColores`, dentro del ViewModel se lee `_uiState.value.misColores`. Así queda el ViewModel completo:
 
 ```kotlin
 class ColoresViewModel : ViewModel() {
@@ -1380,7 +1561,7 @@ class ColoresViewModel : ViewModel() {
 }
 ```
 
-La lógica, las corrutinas y las llamadas al repositorio son las del apartado 4.5: solo cambia dónde se guarda el estado y cómo se lee y se escribe.
+La lógica, las corrutinas y las llamadas al repositorio son las del apartado 4.3: solo cambia dónde se guarda el estado y cómo se lee y se escribe.
 
 Después de añadir la dependencia `lifecycle-runtime-compose`, en **`AppNavegacion.kt`** cambia la línea que lee el estado:
 
@@ -1572,7 +1753,7 @@ interface ColorRepository {
 }
 ```
 
-El contenido del antiguo `object` pasa a la clase nueva **`data/repository/ColorRepositoryImpl.kt`**: las dos listas del apartado 2.2 y las cuatro funciones del apartado 4.5, cada una con `override`:
+El contenido del antiguo `object` pasa a la clase nueva **`data/repository/ColorRepositoryImpl.kt`**: las dos listas del apartado 2.2 y las cuatro funciones del apartado 4.3, cada una con `override`:
 
 ```kotlin
 class ColorRepositoryImpl : ColorRepository {
@@ -2400,10 +2581,13 @@ Esta actividad corresponde al apartado 3, que no se explica en clase. Mira el v�
 4. Por qué Google recomienda MVVM para las aplicaciones Android con Compose.
 5. MVVM en la app de colores del apartado 2: qué clases forman el modelo, cuáles la vista y cuál es el ViewModel, y cómo viaja la acción de borrar un color desde la pantalla hasta el repositorio y de vuelta.
 
+**Esquema hecho a mano**
+
+Al terminar el resumen, dibuja a mano, en papel, un esquema de los tres patrones: sus piezas y las flechas que indican quién se comunica con quién en cada uno. Hazle una fotografía en la que se lea bien e insértala al final del documento, después del resumen. No se admiten esquemas hechos con el ordenador ni copiados del vídeo o de los apuntes.
+
 **Formato y entrega**
 
-- Dos folios como máximo, incluidos los diagramas y la tabla. Lo que pase de los dos folios no se corrige.
-- Puedes añadir un diagrama hecho por ti; no copies los del vídeo ni los de los apuntes.
+- El resumen ocupa dos folios como máximo, incluida la tabla; la fotografía del esquema va aparte, al final. Lo que pase de los dos folios no se corrige.
 - No se admite texto copiado del vídeo, de los apuntes ni de otras fuentes, ni generado con herramientas de IA.
 - Entrégalo en PDF en la tarea de Moodle correspondiente.
 
