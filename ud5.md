@@ -932,11 +932,7 @@ fun AppNavegacion() {
 
 ## 3. Patrones de arquitectura: MVC, MVP y MVVM
 
-> **Trabajo autónomo.** Este apartado no se explica en clase. Mira el vídeo, lee el apartado y haz la [actividad 9.2](#92-actividad-2-resumen-de-los-patrones-de-arquitectura).
-
-[![Miniatura del vídeo «Clase 14 - MVC, MVP y MVVM»](https://img.youtube.com/vi/LiudFkofPfw/hqdefault.jpg)](https://www.youtube.com/watch?v=LiudFkofPfw)
-
-*Vídeo: [Clase 14 - MVC, MVP y MVVM, del canal Curso de Aplicaciones Web](https://www.youtube.com/watch?v=LiudFkofPfw). La imagen enlaza directamente al vídeo.*
+> **Trabajo autónomo.** Este apartado no se explica en clase. Lee el apartado y haz la [actividad 9.2](#92-actividad-2-resumen-de-los-patrones-de-arquitectura), que incluye un vídeo y enlaces de consulta.
 
 ### 3.1 Por qué hace falta un patrón
 
@@ -2586,7 +2582,15 @@ Continúa el proyecto `NavegacionBasica` de la actividad 2 de la UD4 (app de col
 
 ### 9.2 Actividad 2: Resumen de los patrones de arquitectura
 
-Esta actividad corresponde al apartado 3, que no se explica en clase. Mira el vídeo [Clase 14 - MVC, MVP y MVVM](https://www.youtube.com/watch?v=LiudFkofPfw), lee el apartado 3 y escribe un resumen con tus propias palabras, de dos folios como máximo.
+Esta actividad corresponde al apartado 3, que no se explica en clase. Lee el apartado 3, mira el vídeo, consulta los enlaces y escribe un resumen con tus propias palabras, de dos folios como máximo.
+
+**Recursos**
+
+- Vídeo: [Clase 14 - MVC, MVP y MVVM](https://www.youtube.com/watch?v=LiudFkofPfw)
+- MVC: [Información general de ASP.NET Core MVC](https://learn.microsoft.com/es-es/aspnet/core/mvc/overview)
+- MVP: [MVP para Android](https://devexpert.io/blog/mvp-android)
+- MVVM: [Model-View-ViewModel](https://learn.microsoft.com/es-es/dotnet/architecture/maui/mvvm)
+- [Guía de arquitectura de apps de Android](https://developer.android.com/topic/architecture?hl=es-419)
 
 **Qué debe incluir el resumen**
 
