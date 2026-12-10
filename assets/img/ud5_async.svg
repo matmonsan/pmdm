@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="400" viewBox="0 0 900 400" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+<rect width="900" height="400" fill="#FFFFFF"/>
+<text x="20" y="34" font-size="15" font-weight="bold" fill="#263238">Una detrás de otra: cada llamada espera a que termine la anterior</text>
+<text x="215" y="76" text-anchor="end" font-size="13" font-family="Consolas, Menlo, monospace" fill="#263238">val perfil = ...</text><text x="215" y="116" text-anchor="end" font-size="13" font-family="Consolas, Menlo, monospace" fill="#263238">val fotos = ...</text>
+<rect x="230" y="55" width="300" height="32" rx="6" fill="#E3F2FD" stroke="#1565C0" stroke-width="1.5"/><text x="380.0" y="76" text-anchor="middle" font-size="13" font-family="Consolas, Menlo, monospace" fill="#0D47A1">descargarPerfil()</text>
+<rect x="530" y="95" width="300" height="32" rx="6" fill="#FFF8E1" stroke="#F9A825" stroke-width="1.5"/><text x="680.0" y="116" text-anchor="middle" font-size="13" font-family="Consolas, Menlo, monospace" fill="#BF360C">descargarFotos()</text>
+<line x1="830" y1="48" x2="830" y2="135" stroke="#B71C1C" stroke-width="2"/><text x="838" y="96" font-size="13" font-weight="bold" fill="#B71C1C">2 s</text>
+<line x1="230" y1="140" x2="830" y2="140" stroke="#90A4AE"/>
+<line x1="230.0" y1="140" x2="230.0" y2="145" stroke="#90A4AE"/><text x="230.0" y="159" text-anchor="middle" font-size="11" fill="#546E7A">0 s</text>
+<line x1="380.0" y1="140" x2="380.0" y2="145" stroke="#90A4AE"/><text x="380.0" y="159" text-anchor="middle" font-size="11" fill="#546E7A">0,5 s</text>
+<line x1="530.0" y1="140" x2="530.0" y2="145" stroke="#90A4AE"/><text x="530.0" y="159" text-anchor="middle" font-size="11" fill="#546E7A">1 s</text>
+<line x1="680.0" y1="140" x2="680.0" y2="145" stroke="#90A4AE"/><text x="680.0" y="159" text-anchor="middle" font-size="11" fill="#546E7A">1,5 s</text>
+<line x1="830.0" y1="140" x2="830.0" y2="145" stroke="#90A4AE"/><text x="830.0" y="159" text-anchor="middle" font-size="11" fill="#546E7A">2 s</text>
+<text x="20" y="214" font-size="15" font-weight="bold" fill="#263238">Con async: las dos corrutinas empiezan a la vez y await() recoge cada resultado</text>
+<text x="215" y="256" text-anchor="end" font-size="13" font-family="Consolas, Menlo, monospace" fill="#263238">async { ... }</text><text x="215" y="296" text-anchor="end" font-size="13" font-family="Consolas, Menlo, monospace" fill="#263238">async { ... }</text>
+<rect x="230" y="235" width="300" height="32" rx="6" fill="#E3F2FD" stroke="#1565C0" stroke-width="1.5"/><text x="380.0" y="256" text-anchor="middle" font-size="13" font-family="Consolas, Menlo, monospace" fill="#0D47A1">descargarPerfil()</text>
+<rect x="230" y="275" width="300" height="32" rx="6" fill="#FFF8E1" stroke="#F9A825" stroke-width="1.5"/><text x="380.0" y="296" text-anchor="middle" font-size="13" font-family="Consolas, Menlo, monospace" fill="#BF360C">descargarFotos()</text>
+<line x1="530" y1="228" x2="530" y2="315" stroke="#1B5E20" stroke-width="2"/><text x="538" y="264" font-size="13" font-weight="bold" fill="#1B5E20">1 s</text><text x="538" y="284" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1B5E20">perfil.await()</text><text x="538" y="300" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1B5E20">fotos.await()</text>
+<line x1="230" y1="320" x2="830" y2="320" stroke="#90A4AE"/>
+<line x1="230.0" y1="320" x2="230.0" y2="325" stroke="#90A4AE"/><text x="230.0" y="339" text-anchor="middle" font-size="11" fill="#546E7A">0 s</text>
+<line x1="380.0" y1="320" x2="380.0" y2="325" stroke="#90A4AE"/><text x="380.0" y="339" text-anchor="middle" font-size="11" fill="#546E7A">0,5 s</text>
+<line x1="530.0" y1="320" x2="530.0" y2="325" stroke="#90A4AE"/><text x="530.0" y="339" text-anchor="middle" font-size="11" fill="#546E7A">1 s</text>
+<line x1="680.0" y1="320" x2="680.0" y2="325" stroke="#90A4AE"/><text x="680.0" y="339" text-anchor="middle" font-size="11" fill="#546E7A">1,5 s</text>
+<line x1="830.0" y1="320" x2="830.0" y2="325" stroke="#90A4AE"/><text x="830.0" y="339" text-anchor="middle" font-size="11" fill="#546E7A">2 s</text>
+<text x="450" y="378" text-anchor="middle" font-size="14" fill="#263238">Cuando las tareas no dependen una de otra, async reduce el tiempo total al de la más lenta.</text>
+</svg>

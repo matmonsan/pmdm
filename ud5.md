@@ -1105,6 +1105,8 @@ Las dos corrutinas se ejecutan en el mismo hilo. Cuando la tarea A llega a `dela
 
 Si se cambia `delay(500)` por `Thread.sleep(500)`, la salida pasa a ser `A: 0`, `A: 1`, `A: 2`, `B: 0`, `B: 1`, `B: 2`, y el programa tarda 3 segundos. `Thread.sleep` no pausa la corrutina: bloquea el hilo entero, y la tarea B no puede empezar hasta que A termina.
 
+<img class="diagrama" src="./assets/img/ud5_delay_sleep.svg" alt="Línea de tiempo de las tareas A y B en un mismo hilo. Con delay(500), cada tarea escribe y se pausa, y el hilo pasa a la otra: las dos se turnan y el programa termina a los 1,5 segundos. Con Thread.sleep(500), la tarea A bloquea el hilo durante 1,5 segundos, la tarea B no empieza hasta entonces y el programa termina a los 3 segundos" style="width: 100%; height: auto;">
+
 #### Funciones suspend
 
 Una función que contiene una espera se marca con `suspend`:
@@ -1163,6 +1165,8 @@ Tiempo: 1015 ms
 
 `async { ... }` empieza una corrutina, como `launch`, pero devuelve un objeto con el que recoger después su resultado. `await()` espera a que esa corrutina termine y devuelve lo que ha calculado. Las dos descargas empiezan a la vez, y el programa tarda un segundo en lugar de dos.
 
+<img class="diagrama" src="./assets/img/ud5_async.svg" alt="Línea de tiempo de las dos descargas. Una detrás de otra, descargarPerfil ocupa de 0 a 1 segundo y descargarFotos de 1 a 2: el total es de 2 segundos. Con async, las dos ocupan de 0 a 1 segundo a la vez y await recoge los dos resultados al cabo de 1 segundo" style="width: 100%; height: auto;">
+
 | | `launch` | `async` |
 |---|---|---|
 | Qué devuelve | Nada que se pueda esperar con un resultado | Un objeto del que se obtiene el resultado con `await()` |
@@ -1195,6 +1199,8 @@ Sigue en main: contenido del archivo
 ```
 
 `withContext(Dispatchers.IO) { ... }` ejecuta el bloque en un hilo preparado para operaciones de entrada y salida y devuelve lo que devuelve su última línea. Quien lo llama espera el resultado sin bloquearse y, al terminar, continúa en su propio hilo.
+
+<img class="diagrama" src="./assets/img/ud5_withcontext.svg" alt="Dos hilos: main y el hilo de Dispatchers.IO llamado DefaultDispatcher-worker-1. En main se escribe «Empieza en main»; con withContext(Dispatchers.IO) la ejecución pasa al hilo de E/S, que escribe y espera con delay, mientras leerArchivo espera el resultado sin bloquear main; después vuelve a main con «contenido del archivo» y se escribe «Sigue en main»" style="width: 100%; height: auto;">
 
 | Dispatcher | Para qué |
 |---|---|

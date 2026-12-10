@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="350" viewBox="0 0 900 350" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+<rect width="900" height="350" fill="#FFFFFF"/>
+<defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#37474F"/></marker></defs>
+<rect x="20" y="40" width="860" height="90" rx="12" fill="#E3F2FD" stroke="#1565C0" stroke-width="1.5"/>
+<text x="36" y="64" font-size="14" font-weight="bold" fill="#0D47A1">Hilo main</text>
+<rect x="20" y="190" width="860" height="90" rx="12" fill="#ECEFF1" stroke="#455A64" stroke-width="1.5"/>
+<text x="36" y="214" font-size="14" font-weight="bold" fill="#263238">Hilo de Dispatchers.IO</text><text x="36" y="232" font-size="12" font-family="Consolas, Menlo, monospace" fill="#455A64">DefaultDispatcher-worker-1</text>
+<rect x="40" y="72" width="200" height="48" rx="8" fill="#FFFFFF" stroke="#1565C0" stroke-width="1.5"/><text x="140.0" y="92" text-anchor="middle" font-size="12" font-family="Consolas, Menlo, monospace" fill="#0D47A1">println("Empieza en</text><text x="140.0" y="110" text-anchor="middle" font-size="12" font-family="Consolas, Menlo, monospace" fill="#0D47A1">main")</text>
+<rect x="330" y="222" width="260" height="48" rx="8" fill="#FFFFFF" stroke="#455A64" stroke-width="1.5"/><text x="460.0" y="242" text-anchor="middle" font-size="12" font-family="Consolas, Menlo, monospace" fill="#263238">withContext(Dispatchers.IO) {</text><text x="460.0" y="260" text-anchor="middle" font-size="12" font-family="Consolas, Menlo, monospace" fill="#263238">  println(...); delay(500) }</text>
+<rect x="660" y="72" width="200" height="48" rx="8" fill="#FFFFFF" stroke="#1565C0" stroke-width="1.5"/><text x="760.0" y="92" text-anchor="middle" font-size="12" font-family="Consolas, Menlo, monospace" fill="#0D47A1">println("Sigue en</text><text x="760.0" y="110" text-anchor="middle" font-size="12" font-family="Consolas, Menlo, monospace" fill="#0D47A1">main: ...")</text>
+<rect x="260" y="82" width="380" height="28" rx="6" fill="#FFFFFF" fill-opacity="0.5" stroke="#90CAF9" stroke-dasharray="5 4"/>
+<text x="450" y="101" text-anchor="middle" font-size="12" fill="#0D47A1">leerArchivo() espera el resultado sin bloquear el hilo</text>
+<path d="M 240 110 C 290 150, 300 190, 340 222" fill="none" stroke="#37474F" stroke-width="2.5" marker-end="url(#f)"/>
+<text x="306" y="160" font-size="12" fill="#37474F">pasa al hilo de E/S</text>
+<path d="M 590 240 C 630 220, 640 150, 670 122" fill="none" stroke="#37474F" stroke-width="2.5" marker-end="url(#f)"/>
+<text x="664" y="172" font-size="12" fill="#37474F">vuelve a main con</text><text x="664" y="188" font-size="12" font-family="Consolas, Menlo, monospace" fill="#37474F">"contenido del archivo"</text>
+<line x1="40" y1="310" x2="860" y2="310" stroke="#90A4AE" marker-end="url(#f)"/><text x="450" y="335" text-anchor="middle" font-size="13" fill="#546E7A">tiempo</text>
+</svg>
