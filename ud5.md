@@ -1031,7 +1031,16 @@ El apartado 4.1 explica qué son las corrutinas con programas Kotlin sencillos, 
 
 ### 4.1 Corrutinas en Kotlin
 
-Los ejemplos de este apartado son programas con una función `main` y se pueden ejecutar en [Kotlin Playground](https://play.kotlinlang.org), que ya incluye la librería de corrutinas. Todos necesitan la línea `import kotlinx.coroutines.*` al principio del archivo; se muestra en algunos ejemplos y en el resto se omite.
+Los ejemplos de este apartado son programas con una función `main`, que se ejecutan en IntelliJ IDEA. Las corrutinas no forman parte de la librería estándar de Kotlin: hay que añadir la librería `kotlinx-coroutines-core`. Crea un proyecto con **File → New → Project...**, elige **Kotlin** y, en **Build system**, **Gradle**. En el archivo `build.gradle.kts` del proyecto, añade esta línea dentro del bloque `dependencies`:
+
+```kotlin
+dependencies {
+    // ... las dependencias que ya había
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
+}
+```
+
+Pulsa el botón **Load Gradle Changes** que aparece sobre el editor (o **Ctrl + Mayús + O**) para que IntelliJ descargue la librería. Todos los programas necesitan la línea `import kotlinx.coroutines.*` al principio del archivo; se muestra en algunos ejemplos y en el resto se omite.
 
 #### Qué es una corrutina
 
@@ -1195,7 +1204,7 @@ Sigue en main: contenido del archivo
 
 #### Ejercicios
 
-Resuelve estos ejercicios en [Kotlin Playground](https://play.kotlinlang.org). Empieza cada programa con `import kotlinx.coroutines.*`.
+Resuelve estos ejercicios en el proyecto de IntelliJ IDEA de este apartado. Empieza cada programa con `import kotlinx.coroutines.*`.
 
 1. Antes de ejecutarlo, escribe qué salida crees que dará este programa y en qué orden. Después ejecútalo y compara.
 
