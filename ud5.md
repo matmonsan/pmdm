@@ -12,15 +12,16 @@ description: "<strong>Módulo:</strong> Programación Multimedia y Dispositivos 
 1. [Objetivos](#1-objetivos)
 2. [Dos listas: elementos propios y elementos comunes](#2-dos-listas-elementos-propios-y-elementos-comunes)
 3. [Patrones de arquitectura: MVC, MVP y MVVM](#3-patrones-de-arquitectura-mvc-mvp-y-mvvm)
-4. [El estado como flujo: StateFlow](#4-el-estado-como-flujo-stateflow)
-5. [Corrutinas](#5-corrutinas)
+4. [Corrutinas](#4-corrutinas)
+5. [El estado como flujo: StateFlow](#5-el-estado-como-flujo-stateflow)
 6. [Clean Architecture](#6-clean-architecture)
 7. [Inyección de dependencias con Hilt](#7-inyección-de-dependencias-con-hilt)
 8. [La aplicación completa](#8-la-aplicación-completa)
 9. [Actividades](#9-actividades)
     - [9.1 Mis libros y Biblioteca](#91-actividad-1-mis-libros-y-biblioteca)
-    - [9.2 StateFlow, corrutinas y Hilt](#92-actividad-2-stateflow-corrutinas-y-hilt)
-    - [9.3 Películas con MVVM, StateFlow y Hilt](#93-actividad-3-películas-con-mvvm-stateflow-y-hilt)
+    - [9.2 Resumen de los patrones de arquitectura](#92-actividad-2-resumen-de-los-patrones-de-arquitectura)
+    - [9.3 Corrutinas, StateFlow y Hilt](#93-actividad-3-corrutinas-stateflow-y-hilt)
+    - [9.4 Películas con MVVM, StateFlow y Hilt](#94-actividad-4-películas-con-mvvm-stateflow-y-hilt)
 
 ---
 
@@ -33,16 +34,16 @@ description: "<strong>Módulo:</strong> Programación Multimedia y Dispositivos 
 | [MVP](#33-mvp-modelo-vista-presentador) | Modelo, Vista, Presentador. El presentador llama a la vista a través de una interfaz. |
 | [MVVM](#34-mvvm-modelo-vista-viewmodel) | Modelo, Vista, ViewModel. La vista observa el estado del ViewModel; el ViewModel no conoce la vista. |
 | [Elementos comunes](#2-dos-listas-elementos-propios-y-elementos-comunes) | Datos iguales para todos los usuarios, que solo se pueden consultar. |
-| [`StateFlow`](#41-mutablestateflow-y-stateflow) | Contenedor de un valor que avisa a quien lo observa cada vez que cambia. Es de solo lectura. |
-| [`MutableStateFlow`](#41-mutablestateflow-y-stateflow) | Versión modificable de `StateFlow`. Se guarda como privada dentro del ViewModel. |
-| [`update { }`](#42-cambiar-el-estado-con-update) | Cambia el valor de un `MutableStateFlow` a partir del valor actual. |
-| [`collectAsStateWithLifecycle()`](#43-leer-el-estado-desde-compose) | Convierte un `StateFlow` en estado de Compose y deja de observarlo cuando la aplicación no se ve. |
-| [Corrutina](#5-corrutinas) | Tarea que puede esperar sin bloquear el hilo en el que se ejecuta. |
-| [`suspend`](#51-funciones-suspend) | Marca una función que puede esperar. Solo se puede llamar desde una corrutina o desde otra función `suspend`. |
-| [`viewModelScope`](#52-lanzar-una-corrutina-desde-el-viewmodel) | Ámbito de corrutinas del ViewModel. Sus corrutinas se cancelan cuando el ViewModel se destruye. |
-| [`launch`](#52-lanzar-una-corrutina-desde-el-viewmodel) | Empieza una corrutina dentro de un ámbito. |
-| [`Dispatchers`](#53-en-qué-hilo-se-ejecuta) | Indican en qué hilo se ejecuta una corrutina: `Main`, `IO` o `Default`. |
-| [`withContext`](#53-en-qué-hilo-se-ejecuta) | Ejecuta un bloque en otro hilo y devuelve su resultado. |
+| [Corrutina](#4-corrutinas) | Tarea que puede esperar sin bloquear el hilo en el que se ejecuta. |
+| [`suspend`](#41-funciones-suspend) | Marca una función que puede esperar. Solo se puede llamar desde una corrutina o desde otra función `suspend`. |
+| [`viewModelScope`](#42-lanzar-una-corrutina-desde-el-viewmodel) | Ámbito de corrutinas del ViewModel. Sus corrutinas se cancelan cuando el ViewModel se destruye. |
+| [`launch`](#42-lanzar-una-corrutina-desde-el-viewmodel) | Empieza una corrutina dentro de un ámbito. |
+| [`Dispatchers`](#43-en-qué-hilo-se-ejecuta) | Indican en qué hilo se ejecuta una corrutina: `Main`, `IO` o `Default`. |
+| [`withContext`](#43-en-qué-hilo-se-ejecuta) | Ejecuta un bloque en otro hilo y devuelve su resultado. |
+| [`StateFlow`](#51-mutablestateflow-y-stateflow) | Contenedor de un valor que avisa a quien lo observa cada vez que cambia. Es de solo lectura. |
+| [`MutableStateFlow`](#51-mutablestateflow-y-stateflow) | Versión modificable de `StateFlow`. Se guarda como privada dentro del ViewModel. |
+| [`update { }`](#52-cambiar-el-estado-con-update) | Cambia el valor de un `MutableStateFlow` a partir del valor actual. |
+| [`collectAsStateWithLifecycle()`](#53-leer-el-estado-desde-compose) | Convierte un `StateFlow` en estado de Compose y deja de observarlo cuando la aplicación no se ve. |
 | [Clean Architecture](#6-clean-architecture) | Organización del código en tres capas (presentación, dominio y datos) en la que el dominio no depende de las otras dos. |
 | [Capa de dominio](#62-el-contrato-una-interfaz-en-el-dominio) | Modelos y contratos (interfaces) de los repositorios. Describe qué hace la aplicación sin depender de las otras capas. |
 | [Capa de datos](#63-la-implementación-en-la-capa-de-datos) | Implementación de los repositorios y fuentes de datos. Decide dónde y cómo se guardan los datos. |
@@ -68,13 +69,13 @@ Al terminar esta unidad, podrás:
 1. Guardar en un repositorio dos listas, una modificable y otra de solo lectura, y ofrecerlas desde un único ViewModel compartido por todas las pantallas.
 2. Mostrar dos listas distintas con un mismo composable que recibe las diferencias como parámetros, y abrir un mismo detalle con o sin opciones de edición según desde dónde se llegue.
 3. Distinguir los patrones MVC, MVP y MVVM, y explicar por qué Compose usa MVVM.
-4. Exponer el estado del ViewModel con `StateFlow` y leerlo desde Compose.
-5. Ejecutar operaciones que tardan con corrutinas, sin bloquear la pantalla, y mostrar que se está cargando.
+4. Ejecutar operaciones que tardan con corrutinas, sin bloquear la pantalla, y mostrar que se está cargando.
+5. Exponer el estado del ViewModel con `StateFlow` y leerlo desde Compose.
 6. Organizar el proyecto en capas de presentación, dominio y datos, con el repositorio definido por una interfaz.
 7. Entregar las dependencias a las clases con Hilt: `Application`, `Activity`, constructores, módulos y ViewModel.
 8. Aplicar esa organización al proyecto en la versión 1.6.
 
-Esta unidad continúa la app de colores de la UD4 (apartado 8.5). En el apartado 2 se le añaden dos secciones, «Mis colores» y «Paleta», con el ViewModel de la UD3: una lista de elementos propios y otra de elementos comunes. A partir del apartado 3, el código se reorganiza por etapas, sin cambiar lo que se ve en pantalla, con `StateFlow`, corrutinas, un repositorio definido por una interfaz e inyección de dependencias con Hilt.
+Esta unidad continúa la app de colores de la UD4 (apartado 8.5). En el apartado 2 se le añaden dos secciones, «Mis colores» y «Paleta», con el ViewModel de la UD3: una lista de elementos propios y otra de elementos comunes. A partir del apartado 3, el código se reorganiza por etapas, sin cambiar lo que se ve en pantalla, con corrutinas, `StateFlow`, un repositorio definido por una interfaz e inyección de dependencias con Hilt.
 
 > **Antes de empezar.** Esta unidad usa la arquitectura MVVM de la UD3 (apartado 6: repositorio, `UiState` y ViewModel) y la navegación de la UD4 (apartados 4.3, 7 y 8: argumentos, menú lateral y barra inferior). Si algo no te suena, repasa esos apartados.
 
@@ -930,6 +931,12 @@ fun AppNavegacion() {
 
 ## 3. Patrones de arquitectura: MVC, MVP y MVVM
 
+> **Trabajo autónomo.** Este apartado no se explica en clase. Mira el vídeo, lee el apartado y haz la [actividad 9.2](#92-actividad-2-resumen-de-los-patrones-de-arquitectura).
+
+[![Miniatura del vídeo «Clase 14 - MVC, MVP y MVVM»](https://img.youtube.com/vi/LiudFkofPfw/hqdefault.jpg)](https://www.youtube.com/watch?v=LiudFkofPfw)
+
+*Vídeo: [Clase 14 - MVC, MVP y MVVM, del canal Curso de Aplicaciones Web](https://www.youtube.com/watch?v=LiudFkofPfw). La imagen enlaza directamente al vídeo.*
+
 ### 3.1 Por qué hace falta un patrón
 
 Una aplicación tiene tres tipos de código: el que dibuja la pantalla, el que decide qué hacer cuando el usuario pulsa algo y el que guarda los datos. Si se mezclan en el mismo sitio, cualquier cambio obliga a tocarlo todo: cambiar de dónde vienen los datos obliga a cambiar la pantalla, y cambiar la pantalla obliga a revisar la lógica.
@@ -996,8 +1003,8 @@ Comparado con el presentador, la última línea ya no llama a nadie: solo cambia
 
 El `ElementosViewModel` del apartado 3.4 es el esquema de la UD3. Funciona, pero tiene tres limitaciones que se notarán en cuanto los datos pasen a una base de datos (UD6) o a internet (UD7):
 
-- **El estado es un `mutableStateOf`.** Es una clase de Compose dentro de una clase que no dibuja nada, y Room y Retrofit entregan los datos como flujos (`Flow`). El apartado 4 lo cambia por un `StateFlow`.
-- **El repositorio se llama como si respondiera al instante.** `ElementoRepository.delete(id)` se ejecuta en el hilo que dibuja la pantalla. Una base de datos o una conexión tardan, y mientras tanto la aplicación se congela. El apartado 5 lo resuelve con corrutinas.
+- **El repositorio se llama como si respondiera al instante.** `ElementoRepository.delete(id)` se ejecuta en el hilo que dibuja la pantalla. Una base de datos o una conexión tardan, y mientras tanto la aplicación se congela. El apartado 4 lo resuelve con corrutinas.
+- **El estado es un `mutableStateOf`.** Es una clase de Compose dentro de una clase que no dibuja nada, y Room y Retrofit entregan los datos como flujos (`Flow`). El apartado 5 lo cambia por un `StateFlow`.
 - **El ViewModel usa el repositorio por su nombre.** `ElementoRepository` es un `object` concreto; para guardar los datos en otro sitio habría que cambiar el ViewModel. El apartado 6 pone el repositorio detrás de una interfaz y el apartado 7 usa Hilt para entregarle la implementación.
 
 Los tres cambios mejoran la organización interna. Lo que se ve en pantalla no cambia.
@@ -1008,129 +1015,14 @@ Los tres cambios mejoran la organización interna. Lo que se ve en pantalla no c
 
 | Apartado | Qué cambia en la app de colores | Qué se comprueba al ejecutar |
 |---|---|---|
-| 4.4 | `ColoresViewModel` expone el estado con `StateFlow` | Todo funciona igual que antes |
-| 5.5 | `ColorRepository` tarda medio segundo en cada operación | Aparece una barra de carga y la app sigue respondiendo |
+| 4.5 | `ColorRepository` tarda medio segundo en cada operación | Aparece una barra de carga y la app sigue respondiendo |
+| 5.4 | `ColoresViewModel` expone el estado con `StateFlow` | Todo funciona igual que antes |
 | 6.6 | Paquetes por capas; `ColorRepository` pasa a interfaz y se implementa en `ColorRepositoryImpl` | La app se cierra al arrancar: nadie crea el repositorio |
 | 7.8 | Hilt crea el repositorio y el ViewModel | La app vuelve a funcionar |
 
 ---
 
-## 4. El estado como flujo: StateFlow
-
-Un `StateFlow` es un contenedor que siempre tiene un valor y que avisa a quien lo observa cada vez que ese valor cambia. Pertenece a la librería de corrutinas de Kotlin, no a Compose, y es la forma que recomienda Google para que un ViewModel exponga su estado. Tiene dos ventajas sobre `mutableStateOf`: el ViewModel no depende de Compose, y su estado es de la misma familia de clases que los flujos que entregan Room y Retrofit.
-
-### 4.1 MutableStateFlow y StateFlow
-
-Un `StateFlow` tiene dos versiones:
-
-| Clase | Leer el valor | Cambiar el valor | Dónde se usa |
-|---|---|---|---|
-| `MutableStateFlow` | Sí | Sí | Dentro del ViewModel, privado |
-| `StateFlow` | Sí | No | Lo que el ViewModel ofrece a las pantallas |
-
-En el ViewModel se declaran las dos, apuntando al mismo contenedor:
-
-```kotlin
-class ElementosViewModel : ViewModel() {
-
-    private val _uiState = MutableStateFlow(ElementosUiState())
-    val uiState: StateFlow<ElementosUiState> = _uiState.asStateFlow()
-}
-```
-
-`_uiState` es privado y modificable: solo el ViewModel puede cambiar el estado. `uiState` es público y de solo lectura: las pantallas lo pueden observar, pero no cambiar. `asStateFlow()` da una versión de solo lectura del mismo contenedor, así que los dos nombres muestran siempre el mismo valor. El guion bajo de `_uiState` es un convenio de Kotlin para la versión privada de una propiedad que también se ofrece en versión pública.
-
-Es la misma idea que `private set` en la UD3: leer desde fuera sí, cambiar desde fuera no.
-
-El valor actual se lee con `.value`:
-
-```kotlin
-val cuantos = _uiState.value.elementos.size
-```
-
-### 4.2 Cambiar el estado con update
-
-Para cambiar el estado se usa `update`, que recibe el estado actual y devuelve el nuevo:
-
-```kotlin
-_uiState.update { it.copy(elementos = nuevaLista) }
-```
-
-Dentro de las llaves, `it` es el estado actual. `it.copy(...)` crea una copia cambiando solo `elementos`, igual que `uiState.copy(...)` en la UD3, y esa copia pasa a ser el nuevo valor.
-
-También se podría escribir `_uiState.value = _uiState.value.copy(...)`, pero `update` lee el valor y escribe el nuevo como una sola operación. Si dos tareas cambian el estado a la vez (apartado 5), ningún cambio se pierde entre la lectura y la escritura.
-
-### 4.3 Leer el estado desde Compose
-
-Un `StateFlow` no es estado de Compose: si una pantalla leyera `viewModel.uiState.value`, obtendría el valor de ese momento, pero no se redibujaría cuando cambiara. Hay que convertirlo:
-
-```kotlin
-val viewModel: ElementosViewModel = viewModel()
-val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-```
-
-`collectAsStateWithLifecycle()` observa el `StateFlow` y devuelve un estado de Compose con su valor: cada vez que el ViewModel cambia `_uiState`, Compose redibuja lo que lo lee. Con `by` se escribe después `uiState.elementos`, igual que con `mutableStateOf`. La parte `WithLifecycle` del nombre indica que deja de observar cuando la aplicación pasa a segundo plano y vuelve a hacerlo al volver, de forma que no se gasta trabajo en redibujar una pantalla que nadie ve.
-
-Está en la librería `lifecycle-runtime-compose`, que se añade en `build.gradle.kts (Module :app)`:
-
-```kotlin
-dependencies {
-    // ... las dependencias que ya había
-    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
-}
-```
-
-El `import` es `androidx.lifecycle.compose.collectAsStateWithLifecycle`.
-
-| | `mutableStateOf` (UD3) | `StateFlow` (UD5) |
-|---|---|---|
-| Declaración | `var uiState by mutableStateOf(...)` con `private set` | `private val _uiState = MutableStateFlow(...)` y `val uiState = _uiState.asStateFlow()` |
-| Cambiar el estado | `uiState = uiState.copy(...)` | `_uiState.update { it.copy(...) }` |
-| Leer desde Compose | `viewModel.uiState` | `viewModel.uiState.collectAsStateWithLifecycle()` |
-| Librería | Compose | Corrutinas de Kotlin |
-
-> **LiveData.** En documentación y ejemplos antiguos verás `MutableLiveData`, `LiveData` y `observe(this) { ... }`. Es la clase que se usaba con las pantallas en XML para lo mismo que `StateFlow`. En Compose se usa `StateFlow`.
-
-### 4.4 En la app de colores
-
-En **`ColoresViewModel.kt`**, las dos líneas de `uiState` se sustituyen por la pareja de propiedades:
-
-```kotlin
-class ColoresViewModel : ViewModel() {
-
-    private val _uiState = MutableStateFlow(ColoresUiState())
-    val uiState: StateFlow<ColoresUiState> = _uiState.asStateFlow()
-```
-
-Las funciones leen el estado con `_uiState.value` y lo cambian con `update`:
-
-```kotlin
-    fun onAnadirColor() {
-        val nuevo = ColorItem(
-            nombre = "Color ${_uiState.value.misColores.size + 1}",
-            valor = 0xFF000000 or Random.nextLong(0x1000000)
-        )
-        ColorRepository.addColor(nuevo)
-        _uiState.update { it.copy(misColores = ColorRepository.getMisColores()) }
-    }
-```
-
-`init` y `onBorrarColor` cambian igual: cada `uiState = uiState.copy(...)` pasa a ser `_uiState.update { it.copy(...) }`.
-
-Después de añadir la dependencia `lifecycle-runtime-compose`, en **`AppNavegacion.kt`** cambia la línea que lee el estado:
-
-```kotlin
-    val viewModel: ColoresViewModel = viewModel()
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()   // cambia
-```
-
-El resto de `AppNavegacion` sigue leyendo `uiState.misColores` y `uiState.coloresComunes` sin cambios.
-
-Ejecuta la app. Todo funciona igual. Para comprobar que las pantallas no pueden cambiar el estado, escribe en `AppNavegacion` la línea `viewModel.uiState.value = ColoresUiState()`: Android Studio la marca en rojo, porque el `value` de un `StateFlow` es de solo lectura. Borra la línea.
-
----
-
-## 5. Corrutinas
+## 4. Corrutinas
 
 Leer de una base de datos o de internet tarda, y no se sabe cuánto. Si esa espera se hace en el hilo principal, el mismo que dibuja la pantalla y atiende los toques, la aplicación se queda congelada: no se dibuja nada y los botones no responden. Es lo que ocurre con `Thread.sleep`:
 
@@ -1143,7 +1035,7 @@ fun getAll(): List<Elemento> {
 
 Si la espera pasa de unos cinco segundos, Android muestra el aviso «La aplicación no responde» (ANR, *Application Not Responding*) y ofrece cerrarla. Las corrutinas permiten esperar sin bloquear el hilo, de forma que la aplicación sigue respondiendo mientras llegan los datos.
 
-### 5.1 Funciones suspend
+### 4.1 Funciones suspend
 
 Una función `suspend` puede esperar sin bloquear el hilo en el que se ejecuta. Mientras espera, el hilo queda libre para hacer otras cosas, como dibujar la pantalla; cuando la espera termina, la función continúa por donde iba.
 
@@ -1158,21 +1050,21 @@ suspend fun getAll(): List<Elemento> {
 
 La palabra `suspend` tiene una consecuencia: una función `suspend` solo se puede llamar desde otra función `suspend` o desde una corrutina. Si se llama desde una función normal, Android Studio la marca en rojo con el mensaje *«Suspend function 'getAll' should be called only from a coroutine or another suspend function»*.
 
-### 5.2 Lanzar una corrutina desde el ViewModel
+### 4.2 Lanzar una corrutina desde el ViewModel
 
 Una corrutina es una tarea que puede llamar a funciones `suspend`. Se escribe de arriba abajo, como cualquier código, pero cada vez que llega a una función que espera, se pausa sin bloquear el hilo y continúa cuando la espera termina. En el ViewModel se lanzan con `viewModelScope.launch`:
 
 ```kotlin
 fun onBorrar(id: String) {
     viewModelScope.launch {
-        repositorio.delete(id)
-        val elementos = repositorio.getAll()
-        _uiState.update { it.copy(elementos = elementos) }
+        ElementoRepository.delete(id)
+        val elementos = ElementoRepository.getAll()
+        uiState = uiState.copy(elementos = elementos)
     }
 }
 ```
 
-`launch { ... }` empieza una corrutina con el código de las llaves y vuelve enseguida: `onBorrar` termina sin esperar a que la corrutina acabe, así que el botón que la ha llamado no se queda bloqueado. Dentro de la corrutina, las líneas se ejecutan en orden: primero se borra, después se lee la lista y por último se actualiza el estado.
+`launch { ... }` empieza una corrutina con el código de las llaves y vuelve enseguida: `onBorrar` termina sin esperar a que la corrutina acabe, así que el botón que la ha llamado no se queda bloqueado. Dentro de la corrutina, las líneas se ejecutan en orden: primero se borra, después se lee la lista y por último se actualiza el estado. El estado se cambia igual que en la UD3, con `uiState = uiState.copy(...)`, porque la corrutina vuelve al hilo principal después de cada espera.
 
 `viewModelScope` es el ámbito de las corrutinas del ViewModel. Un ámbito decide cuánto viven sus corrutinas: las de `viewModelScope` se cancelan solas cuando el ViewModel se destruye, así que ninguna tarea sigue trabajando para una pantalla que ya no existe.
 
@@ -1190,13 +1082,13 @@ init {
 
 private fun cargar() {
     viewModelScope.launch {
-        val elementos = repositorio.getAll()
-        _uiState.update { it.copy(elementos = elementos) }
+        val elementos = ElementoRepository.getAll()
+        uiState = uiState.copy(elementos = elementos)
     }
 }
 ```
 
-### 5.3 En qué hilo se ejecuta
+### 4.3 En qué hilo se ejecuta
 
 Una corrutina lanzada con `viewModelScope.launch` se ejecuta en el hilo principal. Con `delay` no importa, porque no ocupa el hilo; pero una base de datos o una conexión a internet hacen trabajo real que sí lo bloquearía, y deben hacerse en otro hilo. Los `Dispatchers` indican en qué hilo se ejecuta el código:
 
@@ -1228,7 +1120,7 @@ suspend fun add(elemento: Elemento) {
 
 `withContext` va en el repositorio, no en el ViewModel. Así el repositorio se puede llamar desde el hilo principal sin riesgo: quien lo usa no tiene que acordarse de cambiar de hilo, y si el repositorio pasa a usar otro sistema de datos, sigue decidiendo él en qué hilo trabaja. Es lo que recomienda la guía de arquitectura de Android.
 
-### 5.4 Mostrar que se está cargando
+### 4.4 Mostrar que se está cargando
 
 Mientras la corrutina espera, conviene que el usuario vea que algo está pasando. El estado incluye un dato para ello:
 
@@ -1239,15 +1131,15 @@ data class ElementosUiState(
 )
 ```
 
-El ViewModel lo pone a `true` al empezar cada operación y a `false` al terminar, en el mismo `update` en el que guarda el resultado:
+El ViewModel lo pone a `true` al empezar cada operación y a `false` al terminar, en la misma asignación en la que guarda el resultado:
 
 ```kotlin
 fun onBorrar(id: String) {
     viewModelScope.launch {
-        _uiState.update { it.copy(cargando = true) }
-        repositorio.delete(id)
-        val elementos = repositorio.getAll()
-        _uiState.update { it.copy(elementos = elementos, cargando = false) }
+        uiState = uiState.copy(cargando = true)
+        ElementoRepository.delete(id)
+        val elementos = ElementoRepository.getAll()
+        uiState = uiState.copy(elementos = elementos, cargando = false)
     }
 }
 ```
@@ -1267,7 +1159,7 @@ Column(modifier = Modifier.fillMaxSize()) {
 
 `LinearProgressIndicator` sin valor de progreso dibuja una barra animada que indica que se está trabajando, sin decir cuánto falta. Se pone encima de la lista y no en su lugar, para que el usuario siga viendo los datos mientras se completa la operación.
 
-### 5.5 En la app de colores
+### 4.5 En la app de colores
 
 Antes de cambiar nada se puede ver el problema. En **`ColorRepository.kt`**, añade `Thread.sleep(2000)` al principio de `getMisColores()`, ejecuta la app, pulsa «+» e intenta abrir el menú lateral: durante dos segundos no responde. Quita el `Thread.sleep`.
 
@@ -1294,6 +1186,159 @@ En **`ColoresUiState.kt`** se añade `val cargando: Boolean = false`, y **`Color
 ```kotlin
 class ColoresViewModel : ViewModel() {
 
+    var uiState by mutableStateOf(ColoresUiState())
+        private set
+
+    init {
+        cargarColores()
+    }
+
+    private fun cargarColores() {
+        viewModelScope.launch {
+            uiState = uiState.copy(cargando = true)
+            val misColores = ColorRepository.getMisColores()
+            val comunes = ColorRepository.getColoresComunes()
+            uiState = uiState.copy(misColores = misColores, coloresComunes = comunes, cargando = false)
+        }
+    }
+
+    fun onAnadirColor() {
+        viewModelScope.launch {
+            uiState = uiState.copy(cargando = true)
+            val nuevo = ColorItem(
+                nombre = "Color ${uiState.misColores.size + 1}",
+                valor = 0xFF000000 or Random.nextLong(0x1000000)
+            )
+            ColorRepository.addColor(nuevo)
+            val misColores = ColorRepository.getMisColores()
+            uiState = uiState.copy(misColores = misColores, cargando = false)
+        }
+    }
+
+    fun onBorrarColor(id: String) {
+        viewModelScope.launch {
+            uiState = uiState.copy(cargando = true)
+            ColorRepository.deleteColor(id)
+            val misColores = ColorRepository.getMisColores()
+            uiState = uiState.copy(misColores = misColores, cargando = false)
+        }
+    }
+}
+```
+
+El estado se sigue guardando con `mutableStateOf`, como en la UD3: las corrutinas lanzadas con `viewModelScope.launch` se ejecutan en el hilo principal, así que pueden cambiar `uiState` igual que antes.
+
+En **`ListaColores.kt`**, `ListaColores` recibe un parámetro `cargando: Boolean` y envuelve la `LazyColumn` en una `Column` con el `LinearProgressIndicator` encima, como en el apartado 4.4 (el código completo está en el apartado 8.5). En **`AppNavegacion.kt`**, las dos llamadas a `ListaColores` reciben `cargando = uiState.cargando`.
+
+Ejecuta la app y pulsa «+». La barra de carga aparece durante un segundo (dos esperas de medio segundo: añadir y leer) y después se ve el color nuevo. Mientras tanto, el menú lateral se abre sin problemas.
+
+<img src="./assets/img/ud5_cargando.png" alt="Mis colores justo después de pulsar «+»: barra de progreso bajo la barra superior y la lista con Naranja y Morado" style="width: 180px; max-width: 48%; height: auto; border: 1px solid #CFD8DC;"> <img src="./assets/img/ud5_mis_colores.png" alt="Mis colores un segundo después: sin barra de progreso y con Color 3 añadido" style="width: 180px; max-width: 48%; height: auto; border: 1px solid #CFD8DC;">
+
+*Izquierda: justo después de pulsar «+», con la barra de carga. Derecha: un segundo después, con el color añadido.*
+
+---
+
+## 5. El estado como flujo: StateFlow
+
+En la UD3 (apartados 6.3 y 6.4), el estado de la interfaz es una `data class`, el `UiState`, que reúne todo lo que la pantalla necesita para dibujarse. El ViewModel guarda el valor actual de esa `data class` en una propiedad hecha con `mutableStateOf`:
+
+```kotlin
+data class ElementosUiState(
+    val elementos: List<Elemento> = emptyList(),
+    val cargando: Boolean = false
+)
+
+class ElementosViewModel : ViewModel() {
+
+    var uiState by mutableStateOf(ElementosUiState())
+        private set
+}
+```
+
+En este apartado, el `UiState` no cambia: sigue siendo la misma `data class`, se crea igual y se modifica igual, con `copy`. Lo que cambia es la clase en la que el ViewModel lo guarda: en lugar de `mutableStateOf` se usa un `StateFlow`.
+
+Un `StateFlow` es un contenedor que siempre tiene un valor y que avisa a quien lo observa cada vez que ese valor cambia, igual que `mutableStateOf`. La diferencia es que pertenece a la librería de corrutinas de Kotlin, no a Compose. Eso tiene dos ventajas: el ViewModel deja de depender de Compose, y su estado pasa a ser de la misma familia de clases que los flujos (`Flow`) con los que entregan los datos Room (UD6) y Retrofit (UD7). Es la forma que recomienda Google para que un ViewModel exponga su estado.
+
+### 5.1 MutableStateFlow y StateFlow
+
+Un `StateFlow` tiene dos versiones:
+
+| Clase | Leer el valor | Cambiar el valor |
+|---|---|---|
+| `MutableStateFlow` | Sí | Sí |
+| `StateFlow` | Sí | No |
+
+En la UD3 bastaba una propiedad: `private set` hace que `uiState` se pueda leer desde fuera, pero solo se pueda asignar desde dentro del ViewModel. Con un `MutableStateFlow` eso no basta. El valor no se cambia asignando la propiedad, sino escribiendo en su `.value`, y `private set` no impide eso: cualquier pantalla podría escribir `viewModel.uiState.value = ...`.
+
+Por eso el ViewModel guarda el estado en dos propiedades que apuntan al mismo contenedor:
+
+```kotlin
+class ElementosViewModel : ViewModel() {
+
+    private val _uiState = MutableStateFlow(ElementosUiState())
+    val uiState: StateFlow<ElementosUiState> = _uiState.asStateFlow()
+}
+```
+
+`_uiState` es el `MutableStateFlow`, privado: solo el ViewModel puede cambiar el estado. `uiState` es la versión de solo lectura que `asStateFlow()` obtiene del mismo contenedor, y es pública: las pantallas la observan, pero no pueden cambiarla. Las dos muestran siempre el mismo `ElementosUiState`. El guion bajo de `_uiState` es el convenio de Kotlin para la versión privada de una propiedad que también se ofrece en versión pública.
+
+Dentro del ViewModel, el `UiState` actual se lee con `.value`:
+
+```kotlin
+val cuantos = _uiState.value.elementos.size
+```
+
+### 5.2 Cambiar el estado con update
+
+Para cambiar el estado se usa `update`, que recibe el estado actual y devuelve el nuevo:
+
+```kotlin
+_uiState.update { it.copy(elementos = nuevaLista) }
+```
+
+Dentro de las llaves, `it` es el `UiState` actual. `it.copy(...)` crea una copia cambiando solo `elementos`, exactamente igual que `uiState = uiState.copy(...)` en la UD3, y esa copia pasa a ser el nuevo valor del `StateFlow`.
+
+También se podría escribir `_uiState.value = _uiState.value.copy(...)`, pero `update` lee el valor y escribe el nuevo como una sola operación. Si dos corrutinas (apartado 4) cambian el estado a la vez, ningún cambio se pierde entre la lectura y la escritura.
+
+### 5.3 Leer el estado desde Compose
+
+Un `StateFlow` no es estado de Compose: si una pantalla leyera `viewModel.uiState.value`, obtendría el valor de ese momento, pero no se redibujaría cuando cambiara. Hay que convertirlo:
+
+```kotlin
+val viewModel: ElementosViewModel = viewModel()
+val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+```
+
+`collectAsStateWithLifecycle()` observa el `StateFlow` y devuelve un estado de Compose con su valor: cada vez que el ViewModel cambia `_uiState`, Compose redibuja lo que lo lee. Gracias a `by`, la variable `uiState` de la pantalla es directamente el `ElementosUiState`, como el `val uiState = viewModel.uiState` de la UD3, así que el resto de la pantalla sigue leyendo `uiState.elementos` sin cambios. La parte `WithLifecycle` del nombre indica que deja de observar cuando la aplicación pasa a segundo plano y vuelve a hacerlo al volver, de forma que no se gasta trabajo en redibujar una pantalla que nadie ve.
+
+Está en la librería `lifecycle-runtime-compose`, que se añade en `build.gradle.kts (Module :app)`:
+
+```kotlin
+dependencies {
+    // ... las dependencias que ya había
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
+}
+```
+
+El `import` es `androidx.lifecycle.compose.collectAsStateWithLifecycle`.
+
+| | `mutableStateOf` (UD3) | `StateFlow` (UD5) |
+|---|---|---|
+| El `UiState` | `data class` con valores por defecto | La misma `data class`, sin cambios |
+| Declaración | `var uiState by mutableStateOf(...)` con `private set` | `private val _uiState = MutableStateFlow(...)` y `val uiState = _uiState.asStateFlow()` |
+| Cambiar el estado | `uiState = uiState.copy(...)` | `_uiState.update { it.copy(...) }` |
+| Leer desde Compose | `val uiState = viewModel.uiState` | `viewModel.uiState.collectAsStateWithLifecycle()` |
+| Librería | Compose | Corrutinas de Kotlin |
+
+> **LiveData.** En documentación y ejemplos antiguos verás `MutableLiveData`, `LiveData` y `observe(this) { ... }`. Es la clase que se usaba con las pantallas en XML para lo mismo que `StateFlow`. En Compose se usa `StateFlow`.
+
+### 5.4 En la app de colores
+
+`ColoresUiState`, con el `cargando` del apartado 4.5, no cambia. En **`ColoresViewModel.kt`**, las dos líneas de `uiState` con `mutableStateOf` se sustituyen por la pareja de propiedades, y en las tres funciones cada `uiState = uiState.copy(...)` pasa a ser `_uiState.update { it.copy(...) }`. Donde se leía `uiState.misColores`, dentro del ViewModel se lee `_uiState.value.misColores`. Así queda el ViewModel completo:
+
+```kotlin
+class ColoresViewModel : ViewModel() {
+
     private val _uiState = MutableStateFlow(ColoresUiState())
     val uiState: StateFlow<ColoresUiState> = _uiState.asStateFlow()
 
@@ -1303,7 +1348,7 @@ class ColoresViewModel : ViewModel() {
 
     private fun cargarColores() {
         viewModelScope.launch {
-            _uiState.update { it.copy(cargando = true) }
+            uiState = uiState.copy(cargando = true)
             val misColores = ColorRepository.getMisColores()
             val comunes = ColorRepository.getColoresComunes()
             _uiState.update {
@@ -1314,7 +1359,7 @@ class ColoresViewModel : ViewModel() {
 
     fun onAnadirColor() {
         viewModelScope.launch {
-            _uiState.update { it.copy(cargando = true) }
+            uiState = uiState.copy(cargando = true)
             val nuevo = ColorItem(
                 nombre = "Color ${_uiState.value.misColores.size + 1}",
                 valor = 0xFF000000 or Random.nextLong(0x1000000)
@@ -1327,7 +1372,7 @@ class ColoresViewModel : ViewModel() {
 
     fun onBorrarColor(id: String) {
         viewModelScope.launch {
-            _uiState.update { it.copy(cargando = true) }
+            uiState = uiState.copy(cargando = true)
             ColorRepository.deleteColor(id)
             val misColores = ColorRepository.getMisColores()
             _uiState.update { it.copy(misColores = misColores, cargando = false) }
@@ -1336,13 +1381,18 @@ class ColoresViewModel : ViewModel() {
 }
 ```
 
-En **`ListaColores.kt`**, `ListaColores` recibe un parámetro `cargando: Boolean` y envuelve la `LazyColumn` en una `Column` con el `LinearProgressIndicator` encima, como en el apartado 5.4 (el código completo está en el apartado 8.5). En **`AppNavegacion.kt`**, las dos llamadas a `ListaColores` reciben `cargando = uiState.cargando`.
+La lógica, las corrutinas y las llamadas al repositorio son las del apartado 4.5: solo cambia dónde se guarda el estado y cómo se lee y se escribe.
 
-Ejecuta la app y pulsa «+». La barra de carga aparece durante un segundo (dos esperas de medio segundo: añadir y leer) y después se ve el color nuevo. Mientras tanto, el menú lateral se abre sin problemas.
+Después de añadir la dependencia `lifecycle-runtime-compose`, en **`AppNavegacion.kt`** cambia la línea que lee el estado:
 
-<img src="./assets/img/ud5_cargando.png" alt="Mis colores justo después de pulsar «+»: barra de progreso bajo la barra superior y la lista con Naranja y Morado" style="width: 180px; max-width: 48%; height: auto; border: 1px solid #CFD8DC;"> <img src="./assets/img/ud5_mis_colores.png" alt="Mis colores un segundo después: sin barra de progreso y con Color 3 añadido" style="width: 180px; max-width: 48%; height: auto; border: 1px solid #CFD8DC;">
+```kotlin
+    val viewModel: ColoresViewModel = viewModel()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()   // cambia
+```
 
-*Izquierda: justo después de pulsar «+», con la barra de carga. Derecha: un segundo después, con el color añadido.*
+El resto de `AppNavegacion` sigue leyendo `uiState.misColores` y `uiState.coloresComunes` sin cambios.
+
+Ejecuta la app. Todo funciona igual. Para comprobar que las pantallas no pueden cambiar el estado, escribe en `AppNavegacion` la línea `viewModel.uiState.value = ColoresUiState()`: Android Studio la marca en rojo, porque el `value` de un `StateFlow` es de solo lectura. Borra la línea.
 
 ---
 
@@ -1523,7 +1573,7 @@ interface ColorRepository {
 }
 ```
 
-El contenido del antiguo `object` pasa a la clase nueva **`data/repository/ColorRepositoryImpl.kt`**: las dos listas del apartado 2.2 y las cuatro funciones del apartado 5.5, cada una con `override`:
+El contenido del antiguo `object` pasa a la clase nueva **`data/repository/ColorRepositoryImpl.kt`**: las dos listas del apartado 2.2 y las cuatro funciones del apartado 4.5, cada una con `override`:
 
 ```kotlin
 class ColorRepositoryImpl : ColorRepository {
@@ -1822,7 +1872,7 @@ Y en **`AppNavegacion.kt`**, `viewModel()` se cambia por `hiltViewModel()`, en e
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 ```
 
-Ejecuta la app. Vuelve a arrancar y funciona como al final del apartado 5.5. En ningún archivo aparece `ColorRepositoryImpl()` ni `ColoresViewModel(...)`: al llamar a `hiltViewModel()`, Hilt ha seguido la cadena del diagrama, ha encontrado por el `@Binds` qué clase entregar como `ColorRepository`, ha creado el `ColorRepositoryImpl` y, con él, el ViewModel.
+Ejecuta la app. Vuelve a arrancar y funciona como al final del apartado 5.4. En ningún archivo aparece `ColorRepositoryImpl()` ni `ColoresViewModel(...)`: al llamar a `hiltViewModel()`, Hilt ha seguido la cadena del diagrama, ha encontrado por el `@Binds` qué clase entregar como `ColorRepository`, ha creado el `ColorRepositoryImpl` y, con él, el ViewModel.
 
 ---
 
@@ -2360,20 +2410,39 @@ Continúa el proyecto `NavegacionBasica` de la actividad 2 de la UD4 (app de col
 14. Comprueba que un libro de la Biblioteca no se puede eliminar. Después, cambia temporalmente la navegación de la Biblioteca a `editable = true`, pulsa «Eliminar» en un libro común y explica por qué no desaparece de la lista. Deja el código como estaba.
 
 
-### 9.2 Actividad 2: StateFlow, corrutinas y Hilt
+### 9.2 Actividad 2: Resumen de los patrones de arquitectura
+
+Esta actividad corresponde al apartado 3, que no se explica en clase. Mira el vídeo [Clase 14 - MVC, MVP y MVVM](https://www.youtube.com/watch?v=LiudFkofPfw), lee el apartado 3 y escribe un resumen con tus propias palabras, de dos folios como máximo.
+
+**Qué debe incluir el resumen**
+
+1. Qué es un patrón de arquitectura y qué problema resuelve.
+2. Para cada patrón (MVC, MVP y MVVM): qué piezas tiene, cuál recibe los eventos del usuario, cómo se actualiza la pantalla y qué conoce la pieza del medio de la vista.
+3. Una tabla comparativa de los tres patrones, hecha por ti, con al menos estas filas: pieza del medio, cómo se actualiza la pantalla, acoplamiento con la vista y si encaja con Compose.
+4. Por qué Google recomienda MVVM para las aplicaciones Android con Compose.
+5. MVVM en tu proyecto: qué clases de tu aplicación (versión 1.5) forman el modelo, cuáles la vista y cuál es el ViewModel, y cómo viaja una acción del usuario, por ejemplo borrar un elemento, desde la pantalla hasta el repositorio y de vuelta.
+
+**Formato y entrega**
+
+- Dos folios como máximo, incluidos los diagramas y la tabla. Lo que pase de los dos folios no se corrige.
+- Puedes añadir un diagrama hecho por ti; no copies los del vídeo ni los de los apuntes.
+- No se admite texto copiado del vídeo, de los apuntes ni de otras fuentes, ni generado con herramientas de IA.
+- Entrégalo en PDF en la tarea de Moodle correspondiente.
+
+### 9.3 Actividad 3: corrutinas, StateFlow y Hilt
 
 Continúa el proyecto de la actividad 1. Aplica cada ejercicio a las secciones de libros; si también hiciste las de colores, aplícalo a las dos.
 
-**Parte A. StateFlow (apartado 4)**
+**Parte A. Corrutinas (apartado 4)**
 
-1. Cambia el ViewModel para que use `MutableStateFlow` privado, `StateFlow` público y `update`, y lee el estado en `AppNavegacion` con `collectAsStateWithLifecycle()`.
-2. Intenta escribir `viewModel.uiState.value = LibrosUiState()` en `AppNavegacion`. ¿Compila? Explica por qué y quita esa línea.
+1. Añade `Thread.sleep(2000)` a la función del repositorio que lee los libros propios, ejecuta la app y pulsa «+». Intenta abrir el menú lateral mientras tanto. Anota qué ocurre.
+2. Cambia las funciones del repositorio a `suspend`, con `withContext(Dispatchers.IO)` y `delay(500)` en lugar de `Thread.sleep`. Lanza las llamadas del ViewModel con `viewModelScope.launch` y repite la prueba anterior.
+3. Añade `cargando` al estado y muestra un `LinearProgressIndicator` encima de las listas mientras vale `true`.
 
-**Parte B. Corrutinas (apartado 5)**
+**Parte B. StateFlow (apartado 5)**
 
-3. Añade `Thread.sleep(2000)` a la función del repositorio que lee los libros propios, ejecuta la app y pulsa «+». Intenta abrir el menú lateral mientras tanto. Anota qué ocurre.
-4. Cambia las funciones del repositorio a `suspend`, con `withContext(Dispatchers.IO)` y `delay(500)` en lugar de `Thread.sleep`. Lanza las llamadas del ViewModel con `viewModelScope.launch` y repite la prueba anterior.
-5. Añade `cargando` al estado y muestra un `LinearProgressIndicator` encima de las listas mientras vale `true`.
+4. Cambia el ViewModel para que use `MutableStateFlow` privado, `StateFlow` público y `update`, y lee el estado en `AppNavegacion` con `collectAsStateWithLifecycle()`.
+5. Intenta escribir `viewModel.uiState.value = LibrosUiState()` en `AppNavegacion`. ¿Compila? Explica por qué y quita esa línea.
 
 **Parte C. Capas y Hilt (apartados 6 y 7)**
 
@@ -2384,7 +2453,7 @@ Continúa el proyecto de la actividad 1. Aplica cada ejercicio a las secciones d
 10. Revisa los `import` de los archivos de `domain` y comprueba que ninguno importa nada de `ui` ni de `data`.
 11. Gira el móvil en «Mis libros» después de añadir dos libros. ¿Se conservan? ¿Por qué?
 
-### 9.3 Actividad 3: Películas con MVVM, StateFlow y Hilt
+### 9.4 Actividad 4: Películas con MVVM, StateFlow y Hilt
 
 Continúa el proyecto `Peliculas` de las actividades 2 y 3 de la UD3 (lista, detalle y CRUD con diálogos y `Snackbar`).
 
@@ -2396,11 +2465,11 @@ Continúa el proyecto `Peliculas` de las actividades 2 y 3 de la UD3 (lista, det
 4. El detalle recibe `editable` en la ruta: desde «Mis películas» se abre con `true` y muestra Editar y Eliminar; desde «Cartelera», con `false`, y no los muestra.
 5. Añade una barra inferior (UD4, apartado 8) con las dos secciones y el botón «+» solo en «Mis películas».
 
-**Parte B. StateFlow y corrutinas (apartados 4 y 5)**
+**Parte B. Corrutinas y StateFlow (apartados 4 y 5)**
 
-6. Cambia el ViewModel para que exponga el estado con `StateFlow` y léelo con `collectAsStateWithLifecycle()`.
-7. Cambia las funciones del repositorio a `suspend`, con `withContext(Dispatchers.IO)` y un `delay` que simule el acceso a los datos. Llama a todas desde el ViewModel con `viewModelScope.launch`.
-8. Añade `cargando` al estado y muestra un indicador de progreso mientras vale `true`.
+6. Cambia las funciones del repositorio a `suspend`, con `withContext(Dispatchers.IO)` y un `delay` que simule el acceso a los datos. Llama a todas desde el ViewModel con `viewModelScope.launch`.
+7. Añade `cargando` al estado y muestra un indicador de progreso mientras vale `true`.
+8. Cambia el ViewModel para que exponga el estado con `StateFlow` y léelo con `collectAsStateWithLifecycle()`.
 9. Comprueba que los diálogos de alta, edición y borrado de la UD3 y el `Snackbar` siguen funcionando.
 
 **Parte C. Capas y Hilt (apartados 6 y 7)**
