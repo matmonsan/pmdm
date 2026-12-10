@@ -47,7 +47,7 @@ description: "<strong>Módulo:</strong> Programación Multimedia y Dispositivos 
 | [Clean Architecture](#6-clean-architecture) | Organización del código en tres capas (presentación, dominio y datos) en la que el dominio no depende de las otras dos. |
 | [Capa de dominio](#62-el-contrato-una-interfaz-en-el-dominio) | Modelos y contratos (interfaces) de los repositorios. Describe qué hace la aplicación sin depender de las otras capas. |
 | [Capa de datos](#63-la-implementación-en-la-capa-de-datos) | Implementación de los repositorios y fuentes de datos. Decide dónde y cómo se guardan los datos. |
-| [Caso de uso](#65-ampliación-casos-de-uso) | Clase con una sola acción de la aplicación, que se ejecuta con `invoke`. Es una ampliación: no la pide la versión 1.6. |
+| [Caso de uso](#65-ampliación-casos-de-uso) | Clase con una sola acción de la aplicación, que se ejecuta con `invoke`. |
 | [`operator fun invoke`](#65-ampliación-casos-de-uso) | Permite llamar a un objeto como si fuera una función: `obtenerMisColores()`. |
 | [Dependencia](#64-inyección-de-dependencias-el-viewmodel-recibe-el-repositorio) | Objeto que otra clase necesita para funcionar. |
 | [Inyección de dependencias](#64-inyección-de-dependencias-el-viewmodel-recibe-el-repositorio) | La clase recibe sus dependencias por el constructor en lugar de crearlas ella. |
@@ -73,7 +73,6 @@ Al terminar esta unidad, podrás:
 5. Exponer el estado del ViewModel con `StateFlow` y leerlo desde Compose.
 6. Organizar el proyecto en capas de presentación, dominio y datos, con el repositorio definido por una interfaz.
 7. Entregar las dependencias a las clases con Hilt: `Application`, `Activity`, constructores, módulos y ViewModel.
-8. Aplicar esa organización al proyecto en la versión 1.6.
 
 Esta unidad continúa la app de colores de la UD4 (apartado 8.5). En el apartado 2 se le añaden dos secciones, «Mis colores» y «Paleta», con el ViewModel de la UD3: una lista de elementos propios y otra de elementos comunes. A partir del apartado 3, el código se reorganiza por etapas, sin cambiar lo que se ve en pantalla, con corrutinas, `StateFlow`, un repositorio definido por una interfaz e inyección de dependencias con Hilt.
 
@@ -1506,7 +1505,7 @@ El inconveniente es que alguien tiene que crear el repositorio y pasárselo al V
 
 ### 6.5 Ampliación: casos de uso
 
-> Este subapartado no es necesario para la versión 1.6 del proyecto.
+> Este subapartado es una ampliación.
 
 Clean Architecture añade al dominio otra pieza: los casos de uso. Un caso de uso es una clase que representa una sola acción de la aplicación, y sirve para sacar del ViewModel las reglas que no tienen que ver con la pantalla, como validar un dato antes de guardarlo:
 
@@ -2348,27 +2347,6 @@ fun AppNavegacion() {
 }
 ```
 
-### 8.6 Del ejemplo al proyecto: versión 1.6
-
-La versión 1.6 del proyecto aplica a vuestra aplicación lo mismo que se ha hecho con la de colores. Esta tabla relaciona cada pieza del ejemplo con lo que le corresponde en el proyecto:
-
-| En la app de colores | En el proyecto |
-|---|---|
-| `ColorItem` en `domain/model` | El modelo de vuestro elemento |
-| Interfaz `ColorRepository` con cuatro funciones `suspend` | Interfaz con las operaciones del CRUD de la versión 1.2 (consultar, crear, editar y borrar) y la consulta de los elementos comunes de la versión 1.5. Editar sigue el mismo esquema que añadir |
-| `ColorRepositoryImpl` con `@Singleton`, los datos en memoria y `withContext(Dispatchers.IO)` | La implementación con vuestros datos en memoria. En la versión 2.0 se sustituirá por una con Room |
-| No lo tiene | Interfaz `AuthRepository` y `AuthRepositoryImpl`, que recibe `FirebaseAuth` por el `@Provides` del apartado 7.5 |
-| `RepositorioModule` con un `@Binds` | Un `@Binds` por cada interfaz de repositorio |
-| `ColoresUiState` con `cargando` | El `UiState` de cada ViewModel, con `cargando` y, si lo necesitáis, un mensaje de error |
-| `ColoresViewModel` con `StateFlow`, `viewModelScope.launch` y el repositorio en el constructor | Todos vuestros ViewModels, con `@HiltViewModel`. El de los elementos, obtenido una vez fuera del `NavHost`; el de inicio de sesión y registro puede obtenerse con `hiltViewModel()` dentro de su destino |
-
-Antes de entregar, conviene revisar que:
-
-- ningún ViewModel usa `mutableStateOf` para su estado ni crea un repositorio con su constructor;
-- todos los ViewModels se obtienen con `hiltViewModel()`;
-- ningún archivo de `domain` importa nada de `ui` ni de `data`;
-- la aplicación se ve y funciona igual que en la versión 1.5: autenticación, CRUD de los elementos propios y consulta de los comunes.
-
 ---
 
 ## 9. Actividades
@@ -2420,7 +2398,7 @@ Esta actividad corresponde al apartado 3, que no se explica en clase. Mira el v�
 2. Para cada patrón (MVC, MVP y MVVM): qué piezas tiene, cuál recibe los eventos del usuario, cómo se actualiza la pantalla y qué conoce la pieza del medio de la vista.
 3. Una tabla comparativa de los tres patrones, hecha por ti, con al menos estas filas: pieza del medio, cómo se actualiza la pantalla, acoplamiento con la vista y si encaja con Compose.
 4. Por qué Google recomienda MVVM para las aplicaciones Android con Compose.
-5. MVVM en tu proyecto: qué clases de tu aplicación (versión 1.5) forman el modelo, cuáles la vista y cuál es el ViewModel, y cómo viaja una acción del usuario, por ejemplo borrar un elemento, desde la pantalla hasta el repositorio y de vuelta.
+5. MVVM en la app de colores del apartado 2: qué clases forman el modelo, cuáles la vista y cuál es el ViewModel, y cómo viaja la acción de borrar un color desde la pantalla hasta el repositorio y de vuelta.
 
 **Formato y entrega**
 
