@@ -11,7 +11,7 @@ description: "<strong>Módulo:</strong> Programación Multimedia y Dispositivos 
 0. [Resumen de términos](#0-resumen-de-términos)
 1. [Objetivos](#1-objetivos)
 2. [Dos listas: elementos propios y elementos comunes](#2-dos-listas-elementos-propios-y-elementos-comunes)
-3. [Qué se reorganiza y por qué](#3-qué-se-reorganiza-y-por-qué)
+3. [Patrones de arquitectura: MVC, MVP y MVVM](#3-patrones-de-arquitectura-mvc-mvp-y-mvvm)
 4. [El estado como flujo: StateFlow](#4-el-estado-como-flujo-stateflow)
 5. [Corrutinas](#5-corrutinas)
 6. [Clean Architecture](#6-clean-architecture)
@@ -28,13 +28,13 @@ description: "<strong>Módulo:</strong> Programación Multimedia y Dispositivos 
 
 | Término | Qué significa |
 |---|---|
-| [Patrón de arquitectura](#31-mvvm-frente-a-mvc-y-mvp) | Forma de repartir el código de una aplicación en piezas con una responsabilidad cada una. |
-| [MVC](#31-mvvm-frente-a-mvc-y-mvp) | Modelo, Vista, Controlador. El controlador recibe los eventos y modifica la vista directamente. |
-| [MVP](#31-mvvm-frente-a-mvc-y-mvp) | Modelo, Vista, Presentador. El presentador llama a la vista a través de una interfaz. |
-| [MVVM](#31-mvvm-frente-a-mvc-y-mvp) | Modelo, Vista, ViewModel. La vista observa el estado del ViewModel; el ViewModel no conoce la vista. |
+| [Patrón de arquitectura](#31-por-qué-hace-falta-un-patrón) | Forma de repartir el código de una aplicación en piezas con una responsabilidad cada una. |
+| [MVC](#32-mvc-modelo-vista-controlador) | Modelo, Vista, Controlador. El controlador recibe los eventos y modifica la vista directamente. |
+| [MVP](#33-mvp-modelo-vista-presentador) | Modelo, Vista, Presentador. El presentador llama a la vista a través de una interfaz. |
+| [MVVM](#34-mvvm-modelo-vista-viewmodel) | Modelo, Vista, ViewModel. La vista observa el estado del ViewModel; el ViewModel no conoce la vista. |
 | [Elementos comunes](#2-dos-listas-elementos-propios-y-elementos-comunes) | Datos iguales para todos los usuarios, que solo se pueden consultar. |
-| [`StateFlow`](#41-dos-propiedades-para-un-mismo-estado) | Contenedor de un valor que avisa a quien lo observa cada vez que cambia. Es de solo lectura. |
-| [`MutableStateFlow`](#41-dos-propiedades-para-un-mismo-estado) | Versión modificable de `StateFlow`. Se guarda como privada dentro del ViewModel. |
+| [`StateFlow`](#41-mutablestateflow-y-stateflow) | Contenedor de un valor que avisa a quien lo observa cada vez que cambia. Es de solo lectura. |
+| [`MutableStateFlow`](#41-mutablestateflow-y-stateflow) | Versión modificable de `StateFlow`. Se guarda como privada dentro del ViewModel. |
 | [`update { }`](#42-cambiar-el-estado-con-update) | Cambia el valor de un `MutableStateFlow` a partir del valor actual. |
 | [`collectAsStateWithLifecycle()`](#43-leer-el-estado-desde-compose) | Convierte un `StateFlow` en estado de Compose y deja de observarlo cuando la aplicación no se ve. |
 | [Corrutina](#5-corrutinas) | Tarea que puede esperar sin bloquear el hilo en el que se ejecuta. |
@@ -48,16 +48,16 @@ description: "<strong>Módulo:</strong> Programación Multimedia y Dispositivos 
 | [Capa de datos](#63-la-implementación-en-la-capa-de-datos) | Implementación de los repositorios y fuentes de datos. Decide dónde y cómo se guardan los datos. |
 | [Caso de uso](#65-ampliación-casos-de-uso) | Clase con una sola acción de la aplicación, que se ejecuta con `invoke`. Es una ampliación: no la pide la versión 1.6. |
 | [`operator fun invoke`](#65-ampliación-casos-de-uso) | Permite llamar a un objeto como si fuera una función: `obtenerMisColores()`. |
-| [Dependencia](#64-el-viewmodel-recibe-el-repositorio) | Objeto que otra clase necesita para funcionar. |
-| [Inyección de dependencias](#64-el-viewmodel-recibe-el-repositorio) | La clase recibe sus dependencias por el constructor en lugar de crearlas ella. |
+| [Dependencia](#64-inyección-de-dependencias-el-viewmodel-recibe-el-repositorio) | Objeto que otra clase necesita para funcionar. |
+| [Inyección de dependencias](#64-inyección-de-dependencias-el-viewmodel-recibe-el-repositorio) | La clase recibe sus dependencias por el constructor en lugar de crearlas ella. |
 | [Hilt](#71-añadir-hilt-al-proyecto) | Librería que crea las dependencias y las entrega a las clases que las piden. |
 | [`@HiltAndroidApp`](#72-la-aplicación-y-la-activity) | Marca la clase `Application` donde Hilt guarda las dependencias de toda la aplicación. |
 | [`@AndroidEntryPoint`](#72-la-aplicación-y-la-activity) | Permite que Hilt entregue dependencias a una `Activity`. |
-| [`@Inject constructor`](#73-el-repositorio-que-hilt-sabe-crear) | Indica a Hilt que puede crear la clase con ese constructor. |
-| [`@Module` y `@Binds`](#74-la-interfaz-un-módulo-con-binds) | Módulo que indica a Hilt qué clase usar cuando se pide una interfaz. |
-| [`@Provides`](#76-objetos-de-librerías-provides) | Función de un módulo que crea un objeto que Hilt no puede crear con `@Inject`. |
-| [`@Singleton`](#73-el-repositorio-que-hilt-sabe-crear) | Hilt crea un único objeto de esa clase para toda la aplicación. |
-| [`@HiltViewModel` y `hiltViewModel()`](#75-el-viewmodel-con-hilt) | ViewModel cuyas dependencias entrega Hilt, y función de Compose que lo obtiene. |
+| [`@Inject constructor`](#73-clases-que-hilt-sabe-crear-inject-y-singleton) | Indica a Hilt que puede crear la clase con ese constructor. |
+| [`@Module` y `@Binds`](#74-interfaces-un-módulo-con-binds) | Módulo que indica a Hilt qué clase usar cuando se pide una interfaz. |
+| [`@Provides`](#75-objetos-de-librerías-provides) | Función de un módulo que crea un objeto que Hilt no puede crear con `@Inject`. |
+| [`@Singleton`](#73-clases-que-hilt-sabe-crear-inject-y-singleton) | Hilt crea un único objeto de esa clase para toda la aplicación. |
+| [`@HiltViewModel` y `hiltViewModel()`](#76-el-viewmodel-con-hilt) | ViewModel cuyas dependencias entrega Hilt, y función de Compose que lo obtiene. |
 
 ---
 
@@ -928,49 +928,62 @@ fun AppNavegacion() {
 
 ---
 
-## 3. Qué se reorganiza y por qué
+## 3. Patrones de arquitectura: MVC, MVP y MVVM
 
-**Qué se quiere conseguir.** La app del apartado 2 funciona, y en lo que queda de unidad se va a ver exactamente igual. Lo que cambia es cómo está escrito el código por dentro, para que en la UD6 los colores puedan pasar a una base de datos Room cambiando un solo archivo, y para que la aplicación no se congele cuando los datos tarden en llegar.
+### 3.1 Por qué hace falta un patrón
 
-En el código actual hay tres cosas que lo impiden, y las tres se ven en `ColoresViewModel`:
+Una aplicación tiene tres tipos de código: el que dibuja la pantalla, el que decide qué hacer cuando el usuario pulsa algo y el que guarda los datos. Si se mezclan en el mismo sitio, cualquier cambio obliga a tocarlo todo: cambiar de dónde vienen los datos obliga a cambiar la pantalla, y cambiar la pantalla obliga a revisar la lógica.
+
+Un patrón de arquitectura es una forma acordada de repartir ese código en piezas, cada una con una responsabilidad y con reglas sobre qué pieza puede hablar con cuál. Los tres más usados en Android son MVC, MVP y MVVM. Los tres tienen un Modelo (los datos) y una Vista (la pantalla); se diferencian en la pieza del medio y en cómo actualiza la pantalla.
+
+<img class="diagrama" src="./assets/img/ud5_patrones.svg" alt="Los tres patrones: en MVC el controlador recibe los eventos y cambia los elementos de la vista; en MVP el presentador llama a la vista a través de una interfaz; en MVVM la vista envía eventos al ViewModel y observa su estado, y el ViewModel no conoce la vista" style="width: 100%; height: auto;">
+
+### 3.2 MVC: Modelo, Vista, Controlador
+
+El controlador recibe los eventos y, después de consultar o modificar el modelo, cambia él mismo los elementos de la pantalla: pone un texto nuevo, añade una fila a la lista, oculta una imagen. Para hacerlo necesita una referencia a cada elemento de la vista, así que cualquier cambio en la pantalla obliga a cambiar el controlador. Además, si guarda referencias a elementos de una `Activity`, al girar el móvil la `Activity` se destruye y esas referencias apuntan a una pantalla que ya no existe.
+
+En Compose, MVC no se puede aplicar: las pantallas son funciones, no objetos con elementos que otra clase pueda modificar desde fuera. La pantalla se vuelve a dibujar a partir de los datos.
+
+### 3.3 MVP: Modelo, Vista, Presentador
+
+MVP reduce ese acoplamiento con una interfaz. La vista declara qué puede mostrar, y el presentador solo conoce esa interfaz:
 
 ```kotlin
-class ColoresViewModel : ViewModel() {
+interface ElementosVista {
+    fun mostrarElementos(elementos: List<Elemento>)
+}
 
-    var uiState by mutableStateOf(ColoresUiState())
-        private set
+class ElementosPresentador(private val vista: ElementosVista) {
 
-    fun onBorrarColor(id: String) {
-        ColorRepository.deleteColor(id)
-        uiState = uiState.copy(misColores = ColorRepository.getMisColores())
+    fun onBorrar(id: String) {
+        ElementoRepository.delete(id)
+        vista.mostrarElementos(ElementoRepository.getAll())
     }
 }
 ```
 
-- **El estado es un `mutableStateOf`.** Es una clase de Compose dentro de una clase que no dibuja nada. Room y Retrofit entregan los datos como flujos (`Flow`), y conviene que el estado del ViewModel sea de la misma familia. El apartado 4 lo cambia por un `StateFlow`.
-- **El repositorio responde al instante.** `ColorRepository.deleteColor(id)` se ejecuta en el hilo que dibuja la pantalla. Con datos en memoria no se nota; con una base de datos o con internet, la aplicación se queda congelada mientras espera. El apartado 5 lo resuelve con corrutinas.
-- **El ViewModel usa el repositorio por su nombre.** `ColorRepository` es un `object` concreto con los datos en memoria. Para pasar a Room habría que cambiar el ViewModel. El apartado 6 pone el repositorio detrás de una interfaz, y el apartado 7 usa Hilt para entregarle al ViewModel la implementación.
+El presentador ya no sabe si la pantalla tiene una lista o una cuadrícula, pero tiene que llamar a la vista cada vez que algo cambia (`vista.mostrarElementos(...)`): si se olvida en una de sus funciones, la pantalla no se actualiza. Y sigue guardando una referencia a la vista, con el mismo problema al girar el móvil.
 
-Como en el apartado 2, el proyecto se modifica en etapas, y al final de cada una se ejecuta para comprobar el resultado:
+### 3.4 MVVM: Modelo, Vista, ViewModel
 
-| Apartado | Qué se consigue | Archivos que se tocan | Qué se comprueba al ejecutar |
-|---|---|---|---|
-| 4 | El estado como `StateFlow` | `build.gradle.kts`, `ColoresViewModel.kt`, `AppNavegacion.kt` | Todo funciona igual que antes |
-| 5 | El repositorio tarda medio segundo y la app no se congela | `ColorRepository.kt`, `ColoresUiState.kt`, `ColoresViewModel.kt`, `ListaColores.kt`, `AppNavegacion.kt` | Aparece una barra de carga al añadir o borrar, y el menú se abre mientras tanto |
-| 6 | Paquetes por capas y repositorio definido por una interfaz | Se mueven todos; `ColorRepository.kt` pasa a interfaz, `ColorRepositoryImpl.kt` (nuevo), `ColoresViewModel.kt` | La app se cierra al arrancar: nadie crea el repositorio que pide el ViewModel |
-| 7 | Hilt crea el repositorio y el ViewModel | Los dos `build.gradle.kts`, `AndroidManifest.xml`, `ColoresApp.kt` (nuevo), `MainActivity.kt`, `ColorRepositoryImpl.kt`, `AppModule.kt` (nuevo), `ColoresViewModel.kt`, `AppNavegacion.kt` | La app vuelve a funcionar, sin ninguna línea que cree el repositorio ni el ViewModel |
+MVVM, el patrón de la UD3, elimina esa última dependencia: el ViewModel no conoce la vista ni guarda ninguna referencia a ella. En lugar de llamarla, guarda un estado, y la vista lo observa:
 
-El apartado 8 reúne el código completo y relaciona cada pieza con lo que hay que hacer en la versión 1.6 del proyecto.
+```kotlin
+class ElementosViewModel : ViewModel() {
 
-### 3.1 MVVM frente a MVC y MVP
+    var uiState by mutableStateOf(ElementosUiState())
+        private set
 
-Repartir el código entre pantallas, ViewModel y repositorio es seguir un patrón de arquitectura: MVVM, el de la UD3. Los tres patrones más usados en Android tienen un Modelo (los datos) y una Vista (la pantalla); se diferencian en la pieza del medio y en cómo se actualiza la pantalla.
+    fun onBorrar(id: String) {
+        ElementoRepository.delete(id)
+        uiState = uiState.copy(elementos = ElementoRepository.getAll())
+    }
+}
+```
 
-<img class="diagrama" src="./assets/img/ud5_patrones.svg" alt="Los tres patrones: en MVC el controlador recibe los eventos y cambia los elementos de la vista; en MVP el presentador llama a la vista a través de una interfaz; en MVVM la vista envía eventos al ViewModel y observa su estado, y el ViewModel no conoce la vista" style="width: 100%; height: auto;">
+Comparado con el presentador, la última línea ya no llama a nadie: solo cambia el estado, y la pantalla que lo lee se redibuja. Como no guarda referencias a la vista, el ViewModel sobrevive al giro del móvil (UD3, apartado 6.4). Es el patrón que recomienda Google para Compose, porque Compose dibuja las pantallas a partir de un estado, y eso es lo que ofrece el ViewModel.
 
-- **MVC (Modelo, Vista, Controlador).** El controlador recibe los eventos y cambia él mismo los elementos de la pantalla: pone un texto, añade una fila a la lista. Necesita una referencia a cada elemento, así que cualquier cambio en la pantalla obliga a cambiar el controlador. En Compose no se puede aplicar: no hay elementos que otra clase pueda modificar desde fuera, porque la pantalla se vuelve a dibujar a partir de los datos.
-- **MVP (Modelo, Vista, Presentador).** El presentador llama a la vista a través de una interfaz, por ejemplo `vista.mostrarColores(lista)`. Ya no conoce los elementos concretos, pero tiene que acordarse de llamar a la vista cada vez que algo cambia, y guarda una referencia a ella que deja de servir cuando se gira el móvil y la pantalla se vuelve a crear.
-- **MVVM (Modelo, Vista, ViewModel).** El ViewModel no llama a la vista: cambia su `uiState`, y la vista, que lo observa, se redibuja. Es lo que hace `onBorrarColor` en el código de arriba: la última línea solo cambia el estado. Como el ViewModel no guarda ninguna referencia a la pantalla, sobrevive al giro del móvil (UD3, apartado 6.4).
+### 3.5 Comparación
 
 | | MVC | MVP | MVVM |
 |---|---|---|---|
@@ -979,74 +992,86 @@ Repartir el código entre pantallas, ViewModel y repositorio es seguir un patró
 | Qué conoce la pieza del medio de la vista | Todos sus elementos | Solo la interfaz | Nada |
 | Encaja con Compose | No | Poco | Sí |
 
-Compose dibuja las pantallas a partir de un estado, que es justo lo que ofrece el ViewModel; por eso Google recomienda MVVM. Los apartados siguientes no cambian de patrón: mejoran el MVVM de la UD3.
+### 3.6 Lo que se mejora del MVVM de la UD3
+
+El `ElementosViewModel` del apartado 3.4 es el esquema de la UD3. Funciona, pero tiene tres limitaciones que se notarán en cuanto los datos pasen a una base de datos (UD6) o a internet (UD7):
+
+- **El estado es un `mutableStateOf`.** Es una clase de Compose dentro de una clase que no dibuja nada, y Room y Retrofit entregan los datos como flujos (`Flow`). El apartado 4 lo cambia por un `StateFlow`.
+- **El repositorio se llama como si respondiera al instante.** `ElementoRepository.delete(id)` se ejecuta en el hilo que dibuja la pantalla. Una base de datos o una conexión tardan, y mientras tanto la aplicación se congela. El apartado 5 lo resuelve con corrutinas.
+- **El ViewModel usa el repositorio por su nombre.** `ElementoRepository` es un `object` concreto; para guardar los datos en otro sitio habría que cambiar el ViewModel. El apartado 6 pone el repositorio detrás de una interfaz y el apartado 7 usa Hilt para entregarle la implementación.
+
+Los tres cambios mejoran la organización interna. Lo que se ve en pantalla no cambia.
+
+### 3.7 En la app de colores
+
+`ColoresViewModel` (apartado 2.3) sigue el esquema de la UD3 y tiene las tres limitaciones: `uiState` es un `mutableStateOf` y las funciones llaman directamente al `object ColorRepository`. Al final de cada uno de los apartados siguientes hay un subapartado que aplica lo explicado a la app, y al terminarlo la app se ejecuta para comprobar el resultado:
+
+| Apartado | Qué cambia en la app de colores | Qué se comprueba al ejecutar |
+|---|---|---|
+| 4.4 | `ColoresViewModel` expone el estado con `StateFlow` | Todo funciona igual que antes |
+| 5.5 | `ColorRepository` tarda medio segundo en cada operación | Aparece una barra de carga y la app sigue respondiendo |
+| 6.6 | Paquetes por capas; `ColorRepository` pasa a interfaz y se implementa en `ColorRepositoryImpl` | La app se cierra al arrancar: nadie crea el repositorio |
+| 7.8 | Hilt crea el repositorio y el ViewModel | La app vuelve a funcionar |
 
 ---
 
 ## 4. El estado como flujo: StateFlow
 
-**Qué se quiere conseguir.** Que el ViewModel no use clases de Compose y que su estado sea un flujo, como los datos que entregarán Room y Retrofit. En pantalla no cambia nada. Es la forma de exponer el estado que recomienda Google.
+Un `StateFlow` es un contenedor que siempre tiene un valor y que avisa a quien lo observa cada vez que ese valor cambia. Pertenece a la librería de corrutinas de Kotlin, no a Compose, y es la forma que recomienda Google para que un ViewModel exponga su estado. Tiene dos ventajas sobre `mutableStateOf`: el ViewModel no depende de Compose, y su estado es de la misma familia de clases que los flujos que entregan Room y Retrofit.
 
-### 4.1 Dos propiedades para un mismo estado
+### 4.1 MutableStateFlow y StateFlow
 
-Un `StateFlow` es un contenedor que siempre tiene un valor y que avisa a quien lo observa cada vez que ese valor cambia. Tiene una versión modificable, `MutableStateFlow`, y otra de solo lectura, `StateFlow`.
+Un `StateFlow` tiene dos versiones:
 
-En **`ColoresViewModel.kt`**, las dos líneas de `uiState` se sustituyen por estas dos:
+| Clase | Leer el valor | Cambiar el valor | Dónde se usa |
+|---|---|---|---|
+| `MutableStateFlow` | Sí | Sí | Dentro del ViewModel, privado |
+| `StateFlow` | Sí | No | Lo que el ViewModel ofrece a las pantallas |
+
+En el ViewModel se declaran las dos, apuntando al mismo contenedor:
 
 ```kotlin
-class ColoresViewModel : ViewModel() {
+class ElementosViewModel : ViewModel() {
 
-    private val _uiState = MutableStateFlow(ColoresUiState())
-    val uiState: StateFlow<ColoresUiState> = _uiState.asStateFlow()
+    private val _uiState = MutableStateFlow(ElementosUiState())
+    val uiState: StateFlow<ElementosUiState> = _uiState.asStateFlow()
+}
 ```
 
 `_uiState` es privado y modificable: solo el ViewModel puede cambiar el estado. `uiState` es público y de solo lectura: las pantallas lo pueden observar, pero no cambiar. `asStateFlow()` da una versión de solo lectura del mismo contenedor, así que los dos nombres muestran siempre el mismo valor. El guion bajo de `_uiState` es un convenio de Kotlin para la versión privada de una propiedad que también se ofrece en versión pública.
 
 Es la misma idea que `private set` en la UD3: leer desde fuera sí, cambiar desde fuera no.
 
+El valor actual se lee con `.value`:
+
+```kotlin
+val cuantos = _uiState.value.elementos.size
+```
+
 ### 4.2 Cambiar el estado con update
 
-Al cambiar la declaración, Android Studio marca en rojo las líneas que leían o cambiaban `uiState`. El valor actual se lee con `.value`, y para cambiarlo se usa `update`:
+Para cambiar el estado se usa `update`, que recibe el estado actual y devuelve el nuevo:
 
 ```kotlin
-_uiState.update { it.copy(misColores = ColorRepository.getMisColores()) }
+_uiState.update { it.copy(elementos = nuevaLista) }
 ```
 
-Dentro de las llaves, `it` es el estado actual. `it.copy(...)` crea una copia cambiando solo `misColores`, igual que `uiState.copy(...)` en la UD3, y esa copia pasa a ser el nuevo valor. `update` lee el valor y escribe el nuevo como una sola operación, de forma que si dos tareas cambian el estado a la vez (apartado 5), ningún cambio se pierde.
+Dentro de las llaves, `it` es el estado actual. `it.copy(...)` crea una copia cambiando solo `elementos`, igual que `uiState.copy(...)` en la UD3, y esa copia pasa a ser el nuevo valor.
 
-Así quedan `init` y las dos funciones:
-
-```kotlin
-    init {
-        _uiState.update {
-            it.copy(
-                misColores = ColorRepository.getMisColores(),
-                coloresComunes = ColorRepository.getColoresComunes()
-            )
-        }
-    }
-
-    fun onAnadirColor() {
-        val nuevo = ColorItem(
-            nombre = "Color ${_uiState.value.misColores.size + 1}",
-            valor = 0xFF000000 or Random.nextLong(0x1000000)
-        )
-        ColorRepository.addColor(nuevo)
-        _uiState.update { it.copy(misColores = ColorRepository.getMisColores()) }
-    }
-
-    fun onBorrarColor(id: String) {
-        ColorRepository.deleteColor(id)
-        _uiState.update { it.copy(misColores = ColorRepository.getMisColores()) }
-    }
-}
-```
-
-La lógica es la misma: solo cambia cómo se lee (`_uiState.value`) y cómo se escribe (`_uiState.update`) el estado.
+También se podría escribir `_uiState.value = _uiState.value.copy(...)`, pero `update` lee el valor y escribe el nuevo como una sola operación. Si dos tareas cambian el estado a la vez (apartado 5), ningún cambio se pierde entre la lectura y la escritura.
 
 ### 4.3 Leer el estado desde Compose
 
-Un `StateFlow` no es estado de Compose: si `AppNavegacion` leyera `viewModel.uiState.value`, obtendría el valor de ese momento, pero no se redibujaría cuando cambiara. Hay que convertirlo con `collectAsStateWithLifecycle()`, que está en la librería `lifecycle-runtime-compose`. Añádela en `build.gradle.kts (Module :app)` y pulsa **Sync Now**:
+Un `StateFlow` no es estado de Compose: si una pantalla leyera `viewModel.uiState.value`, obtendría el valor de ese momento, pero no se redibujaría cuando cambiara. Hay que convertirlo:
+
+```kotlin
+val viewModel: ElementosViewModel = viewModel()
+val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+```
+
+`collectAsStateWithLifecycle()` observa el `StateFlow` y devuelve un estado de Compose con su valor: cada vez que el ViewModel cambia `_uiState`, Compose redibuja lo que lo lee. Con `by` se escribe después `uiState.elementos`, igual que con `mutableStateOf`. La parte `WithLifecycle` del nombre indica que deja de observar cuando la aplicación pasa a segundo plano y vuelve a hacerlo al volver, de forma que no se gasta trabajo en redibujar una pantalla que nadie ve.
+
+Está en la librería `lifecycle-runtime-compose`, que se añade en `build.gradle.kts (Module :app)`:
 
 ```kotlin
 dependencies {
@@ -1055,16 +1080,7 @@ dependencies {
 }
 ```
 
-En **`AppNavegacion.kt`**, la línea de `uiState` cambia:
-
-```kotlin
-    val viewModel: ColoresViewModel = viewModel()
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()   // cambia
-```
-
-`collectAsStateWithLifecycle()` observa el `StateFlow` y devuelve un estado de Compose con su valor: cada vez que el ViewModel cambia `_uiState`, Compose redibuja lo que lo lee. Con `by`, el resto de `AppNavegacion` sigue escribiendo `uiState.misColores` y no hay que tocarlo. La parte `WithLifecycle` del nombre indica que deja de observar cuando la aplicación pasa a segundo plano y vuelve a hacerlo al volver. El `import` es `androidx.lifecycle.compose.collectAsStateWithLifecycle`.
-
-Ejecuta la app. Todo se ve y funciona igual. Para comprobar que las pantallas no pueden cambiar el estado, escribe en `AppNavegacion` la línea `viewModel.uiState.value = ColoresUiState()`: Android Studio la marca en rojo, porque el `value` de un `StateFlow` es de solo lectura. Borra la línea.
+El `import` es `androidx.lifecycle.compose.collectAsStateWithLifecycle`.
 
 | | `mutableStateOf` (UD3) | `StateFlow` (UD5) |
 |---|---|---|
@@ -1075,103 +1091,194 @@ Ejecuta la app. Todo se ve y funciona igual. Para comprobar que las pantallas no
 
 > **LiveData.** En documentación y ejemplos antiguos verás `MutableLiveData`, `LiveData` y `observe(this) { ... }`. Es la clase que se usaba con las pantallas en XML para lo mismo que `StateFlow`. En Compose se usa `StateFlow`.
 
+### 4.4 En la app de colores
+
+En **`ColoresViewModel.kt`**, las dos líneas de `uiState` se sustituyen por la pareja de propiedades:
+
+```kotlin
+class ColoresViewModel : ViewModel() {
+
+    private val _uiState = MutableStateFlow(ColoresUiState())
+    val uiState: StateFlow<ColoresUiState> = _uiState.asStateFlow()
+```
+
+Las funciones leen el estado con `_uiState.value` y lo cambian con `update`:
+
+```kotlin
+    fun onAnadirColor() {
+        val nuevo = ColorItem(
+            nombre = "Color ${_uiState.value.misColores.size + 1}",
+            valor = 0xFF000000 or Random.nextLong(0x1000000)
+        )
+        ColorRepository.addColor(nuevo)
+        _uiState.update { it.copy(misColores = ColorRepository.getMisColores()) }
+    }
+```
+
+`init` y `onBorrarColor` cambian igual: cada `uiState = uiState.copy(...)` pasa a ser `_uiState.update { it.copy(...) }`.
+
+Después de añadir la dependencia `lifecycle-runtime-compose`, en **`AppNavegacion.kt`** cambia la línea que lee el estado:
+
+```kotlin
+    val viewModel: ColoresViewModel = viewModel()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()   // cambia
+```
+
+El resto de `AppNavegacion` sigue leyendo `uiState.misColores` y `uiState.coloresComunes` sin cambios.
+
+Ejecuta la app. Todo funciona igual. Para comprobar que las pantallas no pueden cambiar el estado, escribe en `AppNavegacion` la línea `viewModel.uiState.value = ColoresUiState()`: Android Studio la marca en rojo, porque el `value` de un `StateFlow` es de solo lectura. Borra la línea.
+
 ---
 
 ## 5. Corrutinas
 
-**Qué se quiere conseguir.** Leer de una base de datos (UD6) o de internet (UD7) tarda, y no se sabe cuánto. Para simular ese tiempo, el repositorio va a esperar medio segundo en cada función, y la aplicación tiene que seguir respondiendo mientras tanto y mostrar una barra de carga.
-
-La forma directa de esperar es `Thread.sleep`. Pruébalo: en **`ColorRepository.kt`**, añade una espera de dos segundos a `getMisColores()`:
+Leer de una base de datos o de internet tarda, y no se sabe cuánto. Si esa espera se hace en el hilo principal, el mismo que dibuja la pantalla y atiende los toques, la aplicación se queda congelada: no se dibuja nada y los botones no responden. Es lo que ocurre con `Thread.sleep`:
 
 ```kotlin
-fun getMisColores(): List<ColorItem> {
+fun getAll(): List<Elemento> {
     Thread.sleep(2000)   // simula el tiempo de una base de datos
-    return misColores.toList()
+    return elementos.toList()
 }
 ```
 
-Ejecuta la app, pulsa «+» e intenta abrir el menú lateral. Durante dos segundos no responde nada: el ViewModel llama al repositorio desde el hilo principal, que es el mismo que dibuja la pantalla y atiende los toques, y `Thread.sleep` lo deja bloqueado. Si la espera pasara de unos cinco segundos, Android mostraría el aviso «La aplicación no responde» (ANR, *Application Not Responding*). Quita el `Thread.sleep`.
+Si la espera pasa de unos cinco segundos, Android muestra el aviso «La aplicación no responde» (ANR, *Application Not Responding*) y ofrece cerrarla. Las corrutinas permiten esperar sin bloquear el hilo, de forma que la aplicación sigue respondiendo mientras llegan los datos.
 
 ### 5.1 Funciones suspend
 
-Una función `suspend` puede esperar sin bloquear el hilo en el que se ejecuta. Mientras espera, el hilo queda libre para dibujar la pantalla; cuando la espera termina, la función continúa por donde iba. En lugar de `Thread.sleep` se usa `delay`, que espera el mismo tiempo sin ocupar el hilo y solo se puede usar dentro de una función `suspend`.
-
-En **`ColorRepository.kt`**, las cuatro funciones pasan a ser `suspend`, con medio segundo de espera:
+Una función `suspend` puede esperar sin bloquear el hilo en el que se ejecuta. Mientras espera, el hilo queda libre para hacer otras cosas, como dibujar la pantalla; cuando la espera termina, la función continúa por donde iba.
 
 ```kotlin
-    suspend fun getColoresComunes(): List<ColorItem> {
-        delay(500)
-        return coloresComunes
-    }
-
-    suspend fun getMisColores(): List<ColorItem> {
-        delay(500)
-        return misColores.toList()
-    }
-
-    suspend fun addColor(color: ColorItem) {
-        delay(500)
-        misColores.add(color)
-    }
-
-    suspend fun deleteColor(id: String) {
-        delay(500)
-        misColores.removeAll { it.id == id }
-    }
+suspend fun getAll(): List<Elemento> {
+    delay(500)   // espera medio segundo sin bloquear el hilo
+    return elementos.toList()
+}
 ```
 
-Al hacerlo, el ViewModel se llena de errores: *«Suspend function 'getMisColores' should be called only from a coroutine or another suspend function»*. Una función `suspend` solo se puede llamar desde otra función `suspend` o desde una corrutina.
+`delay(500)` es la versión `suspend` de `Thread.sleep(500)`: espera el mismo tiempo, pero sin ocupar el hilo. Solo se puede usar dentro de una función `suspend`.
+
+La palabra `suspend` tiene una consecuencia: una función `suspend` solo se puede llamar desde otra función `suspend` o desde una corrutina. Si se llama desde una función normal, Android Studio la marca en rojo con el mensaje *«Suspend function 'getAll' should be called only from a coroutine or another suspend function»*.
 
 ### 5.2 Lanzar una corrutina desde el ViewModel
 
 Una corrutina es una tarea que puede llamar a funciones `suspend`. Se escribe de arriba abajo, como cualquier código, pero cada vez que llega a una función que espera, se pausa sin bloquear el hilo y continúa cuando la espera termina. En el ViewModel se lanzan con `viewModelScope.launch`:
 
 ```kotlin
-    fun onBorrarColor(id: String) {
-        viewModelScope.launch {
-            ColorRepository.deleteColor(id)
-            val misColores = ColorRepository.getMisColores()
-            _uiState.update { it.copy(misColores = misColores) }
-        }
+fun onBorrar(id: String) {
+    viewModelScope.launch {
+        repositorio.delete(id)
+        val elementos = repositorio.getAll()
+        _uiState.update { it.copy(elementos = elementos) }
     }
+}
 ```
 
-`launch { ... }` empieza una corrutina con el código de las llaves y vuelve enseguida: `onBorrarColor` termina sin esperar, así que el botón que la ha llamado no se queda bloqueado. Dentro de la corrutina las líneas se ejecutan en orden: se borra, se leen los colores y se actualiza el estado.
+`launch { ... }` empieza una corrutina con el código de las llaves y vuelve enseguida: `onBorrar` termina sin esperar a que la corrutina acabe, así que el botón que la ha llamado no se queda bloqueado. Dentro de la corrutina, las líneas se ejecutan en orden: primero se borra, después se lee la lista y por último se actualiza el estado.
 
-`viewModelScope` es el ámbito de corrutinas del ViewModel: sus corrutinas se cancelan solas cuando el ViewModel se destruye, así que ninguna tarea sigue trabajando para una pantalla que ya no existe. Es el que se usa para las operaciones con datos. El `rememberCoroutineScope()` de la UD4, con el que se abre y se cierra el menú lateral, es el equivalente en un composable, y se usa para lo que pertenece a la interfaz.
+`viewModelScope` es el ámbito de las corrutinas del ViewModel. Un ámbito decide cuánto viven sus corrutinas: las de `viewModelScope` se cancelan solas cuando el ViewModel se destruye, así que ninguna tarea sigue trabajando para una pantalla que ya no existe.
 
-La carga inicial también necesita una corrutina. Se saca de `init` a una función propia:
+| Ámbito | Dónde se usa | Cuándo se cancelan sus corrutinas |
+|---|---|---|
+| `viewModelScope` | En el ViewModel: operaciones con datos | Cuando el ViewModel se destruye |
+| `rememberCoroutineScope()` | En un composable: animaciones de la interfaz, como abrir el menú lateral (UD4) | Cuando el composable deja de dibujarse |
+
+La carga inicial también necesita una corrutina. Como `init` no es una función `suspend`, lanza una:
 
 ```kotlin
-    init {
-        cargarColores()
-    }
+init {
+    cargar()
+}
 
-    private fun cargarColores() {
-        viewModelScope.launch {
-            val misColores = ColorRepository.getMisColores()
-            val comunes = ColorRepository.getColoresComunes()
-            _uiState.update { it.copy(misColores = misColores, coloresComunes = comunes) }
-        }
+private fun cargar() {
+    viewModelScope.launch {
+        val elementos = repositorio.getAll()
+        _uiState.update { it.copy(elementos = elementos) }
     }
+}
 ```
-
-Ejecuta la app. Al abrir «Mis colores», la lista está vacía durante un segundo (dos esperas de medio segundo, una detrás de otra) y después aparecen los colores. Mientras tanto se puede abrir el menú o cambiar de sección.
 
 ### 5.3 En qué hilo se ejecuta
 
-Una corrutina lanzada con `viewModelScope.launch` se ejecuta en el hilo principal. Con `delay` no importa, porque no ocupa el hilo; pero una base de datos o una conexión a internet hacen trabajo real que sí lo bloquearía. Ese trabajo se lleva a otro hilo con `withContext`:
+Una corrutina lanzada con `viewModelScope.launch` se ejecuta en el hilo principal. Con `delay` no importa, porque no ocupa el hilo; pero una base de datos o una conexión a internet hacen trabajo real que sí lo bloquearía, y deben hacerse en otro hilo. Los `Dispatchers` indican en qué hilo se ejecuta el código:
+
+| Dispatcher | Hilo | Para qué |
+|---|---|---|
+| `Dispatchers.Main` | El principal | Actualizar el estado y la interfaz. Es el de `viewModelScope` |
+| `Dispatchers.IO` | Hilos preparados para esperar | Base de datos, archivos, internet |
+| `Dispatchers.Default` | Hilos para cálculo | Cálculos largos, como ordenar listas enormes |
+
+Para ejecutar un bloque en otro hilo se usa `withContext`:
+
+```kotlin
+suspend fun getAll(): List<Elemento> = withContext(Dispatchers.IO) {
+    delay(500)
+    elementos.toList()
+}
+```
+
+`withContext(Dispatchers.IO) { ... }` ejecuta el bloque en un hilo de entrada y salida y devuelve lo que devuelve la última línea del bloque, en este caso la lista. Quien llama espera el resultado sin bloquearse y continúa en su propio hilo. En las funciones que no devuelven nada, el `withContext` va dentro de las llaves de la función:
+
+```kotlin
+suspend fun add(elemento: Elemento) {
+    withContext(Dispatchers.IO) {
+        delay(500)
+        elementos.add(elemento)
+    }
+}
+```
+
+`withContext` va en el repositorio, no en el ViewModel. Así el repositorio se puede llamar desde el hilo principal sin riesgo: quien lo usa no tiene que acordarse de cambiar de hilo, y si el repositorio pasa a usar otro sistema de datos, sigue decidiendo él en qué hilo trabaja. Es lo que recomienda la guía de arquitectura de Android.
+
+### 5.4 Mostrar que se está cargando
+
+Mientras la corrutina espera, conviene que el usuario vea que algo está pasando. El estado incluye un dato para ello:
+
+```kotlin
+data class ElementosUiState(
+    val elementos: List<Elemento> = emptyList(),
+    val cargando: Boolean = false
+)
+```
+
+El ViewModel lo pone a `true` al empezar cada operación y a `false` al terminar, en el mismo `update` en el que guarda el resultado:
+
+```kotlin
+fun onBorrar(id: String) {
+    viewModelScope.launch {
+        _uiState.update { it.copy(cargando = true) }
+        repositorio.delete(id)
+        val elementos = repositorio.getAll()
+        _uiState.update { it.copy(elementos = elementos, cargando = false) }
+    }
+}
+```
+
+<img class="diagrama" src="./assets/img/ud5_corrutina.svg" alt="Recorrido de una corrutina: empieza en el hilo principal con launch y cargando = true; con withContext(IO) pasa al hilo de E/S a leer los datos mientras el hilo principal queda libre para dibujar; al terminar vuelve al hilo principal y actualiza el uiState con cargando = false" style="width: 100%; height: auto;">
+
+La pantalla lee `cargando` y muestra un indicador:
+
+```kotlin
+Column(modifier = Modifier.fillMaxSize()) {
+    if (uiState.cargando) {
+        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+    }
+    LazyColumn { /* ... la lista ... */ }
+}
+```
+
+`LinearProgressIndicator` sin valor de progreso dibuja una barra animada que indica que se está trabajando, sin decir cuánto falta. Se pone encima de la lista y no en su lugar, para que el usuario siga viendo los datos mientras se completa la operación.
+
+### 5.5 En la app de colores
+
+Antes de cambiar nada se puede ver el problema. En **`ColorRepository.kt`**, añade `Thread.sleep(2000)` al principio de `getMisColores()`, ejecuta la app, pulsa «+» e intenta abrir el menú lateral: durante dos segundos no responde. Quita el `Thread.sleep`.
+
+En **`ColorRepository.kt`**, las cuatro funciones pasan a ser `suspend`, con `withContext(Dispatchers.IO)` y una espera de medio segundo que simula una base de datos:
 
 ```kotlin
     suspend fun getMisColores(): List<ColorItem> = withContext(Dispatchers.IO) {
         delay(500)
         misColores.toList()
     }
-```
 
-`withContext(Dispatchers.IO) { ... }` ejecuta el bloque en un hilo preparado para operaciones de entrada y salida y devuelve lo que devuelve su última línea, aquí la lista. Quien llama espera el resultado sin bloquearse y continúa en su hilo. Las otras tres funciones del repositorio se escriben igual; las que no devuelven nada ponen el `withContext` dentro de las llaves de la función:
-
-```kotlin
     suspend fun addColor(color: ColorItem) {
         withContext(Dispatchers.IO) {
             delay(500)
@@ -1180,27 +1287,9 @@ Una corrutina lanzada con `viewModelScope.launch` se ejecuta en el hilo principa
     }
 ```
 
-| Dispatcher | Para qué |
-|---|---|
-| `Dispatchers.Main` | Actualizar el estado y la interfaz. Es el de `viewModelScope` |
-| `Dispatchers.IO` | Base de datos, archivos, internet |
-| `Dispatchers.Default` | Cálculos largos, como ordenar listas enormes |
+`getColoresComunes()` se escribe como `getMisColores()`, y `deleteColor(id)` como `addColor`.
 
-`withContext` va en el repositorio, no en el ViewModel: así quien usa el repositorio no tiene que acordarse de cambiar de hilo, y cuando el repositorio pase a Room seguirá decidiendo él dónde trabaja.
-
-### 5.4 Mostrar que se está cargando
-
-El estado necesita un dato más para que la pantalla sepa que hay una operación en marcha. En **`ColoresUiState.kt`**:
-
-```kotlin
-data class ColoresUiState(
-    val misColores: List<ColorItem> = emptyList(),
-    val coloresComunes: List<ColorItem> = emptyList(),
-    val cargando: Boolean = false
-)
-```
-
-El ViewModel pone `cargando` a `true` al empezar cada operación y a `false` al terminar, en el mismo `update` en el que guarda la lista nueva. Así queda **`ColoresViewModel.kt`** completo:
+En **`ColoresUiState.kt`** se añade `val cargando: Boolean = false`, y **`ColoresViewModel.kt`** lanza una corrutina en cada operación. Queda así:
 
 ```kotlin
 class ColoresViewModel : ViewModel() {
@@ -1247,37 +1336,9 @@ class ColoresViewModel : ViewModel() {
 }
 ```
 
-Las tres funciones siguen el mismo esquema: lanzar la corrutina, marcar `cargando`, llamar al repositorio y guardar el resultado quitando `cargando`.
+En **`ListaColores.kt`**, `ListaColores` recibe un parámetro `cargando: Boolean` y envuelve la `LazyColumn` en una `Column` con el `LinearProgressIndicator` encima, como en el apartado 5.4 (el código completo está en el apartado 8.5). En **`AppNavegacion.kt`**, las dos llamadas a `ListaColores` reciben `cargando = uiState.cargando`.
 
-<img class="diagrama" src="./assets/img/ud5_corrutina.svg" alt="Recorrido de una corrutina: empieza en el hilo principal con launch y cargando = true; con withContext(IO) pasa al hilo de E/S a leer los datos mientras el hilo principal queda libre para dibujar; al terminar vuelve al hilo principal y actualiza el uiState con cargando = false" style="width: 100%; height: auto;">
-
-Falta que la pantalla lo muestre. En **`ListaColores.kt`**, `ListaColores` recibe `cargando` y, mientras vale `true`, dibuja una barra de progreso encima de la lista:
-
-```kotlin
-@Composable
-fun ListaColores(
-    colores: List<ColorItem>,
-    cargando: Boolean,                                      // nuevo
-    aviso: String?,
-    onColorClick: (ColorItem) -> Unit
-) {
-    Column(modifier = Modifier.fillMaxSize()) {
-        if (cargando) {
-            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-        }
-        LazyColumn(
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            // ... el aviso y las tarjetas del apartado 2.4
-        }
-    }
-}
-```
-
-`LinearProgressIndicator` sin valor de progreso dibuja una barra animada que indica que se está trabajando, sin decir cuánto falta. Va encima de la lista y no en su lugar, para que el usuario siga viendo los colores mientras se añade uno. En **`AppNavegacion.kt`**, las dos llamadas a `ListaColores` reciben `cargando = uiState.cargando`.
-
-Ejecuta la app y pulsa «+». La barra de carga aparece durante un segundo y después se ve el color nuevo; mientras tanto, el menú lateral se abre sin problemas.
+Ejecuta la app y pulsa «+». La barra de carga aparece durante un segundo (dos esperas de medio segundo: añadir y leer) y después se ve el color nuevo. Mientras tanto, el menú lateral se abre sin problemas.
 
 <img src="./assets/img/ud5_cargando.png" alt="Mis colores justo después de pulsar «+»: barra de progreso bajo la barra superior y la lista con Naranja y Morado" style="width: 180px; max-width: 48%; height: auto; border: 1px solid #CFD8DC;"> <img src="./assets/img/ud5_mis_colores.png" alt="Mis colores un segundo después: sin barra de progreso y con Color 3 añadido" style="width: 180px; max-width: 48%; height: auto; border: 1px solid #CFD8DC;">
 
@@ -1287,33 +1348,147 @@ Ejecuta la app y pulsa «+». La barra de carga aparece durante un segundo y des
 
 ## 6. Clean Architecture
 
-**Qué se quiere conseguir.** En la UD6 los colores pasarán a Room. Ahora el ViewModel escribe `ColorRepository.getMisColores()`: usa ese `object` por su nombre, y cambiarlo obligaría a tocar el ViewModel. Se quiere que el ViewModel solo sepa qué operaciones hay con los colores, no qué clase las hace ni dónde están los datos. Separar así qué hace la aplicación de cómo se dibuja y de dónde se guardan los datos es la idea de Clean Architecture.
+Clean Architecture es una forma de organizar el código que separa qué hace la aplicación de cómo se dibuja y de dónde se guardan los datos, de manera que cambiar una de esas partes no obligue a cambiar las demás. Su utilidad se ve en este módulo: en la UD6 los datos pasarán de la memoria a Room, y en la UD7 a una API. Con el código organizado en capas, ese cambio afecta a una sola clase.
 
-### 6.1 Tres paquetes y una regla
+### 6.1 Las tres capas
 
-El código se reparte en tres paquetes, uno por capa:
+El código se reparte en tres capas, cada una en su paquete:
 
-<img class="diagrama" src="./assets/img/ud5_capas.svg" alt="Las tres capas: ui con las pantallas y el ViewModel; domain con el modelo ColorItem y la interfaz ColorRepository; data con ColorRepositoryImpl. Las flechas van de ui a domain y de data a domain" style="width: 100%; height: auto;">
-
-| Capa | Paquete | Qué contiene | Qué puede importar |
+| Capa | Paquete | Qué contiene | Qué puede usar |
 |---|---|---|---|
-| Presentación | `ui` | Pantallas, navegación, `UiState` y ViewModel | Clases de `domain` |
-| Dominio | `domain` | El modelo (`ColorItem`) y la interfaz del repositorio | Nada de `ui` ni de `data` |
-| Datos | `data` | La clase que implementa el repositorio y guarda los datos | Clases de `domain` |
+| Presentación | `ui` | Pantallas, navegación, `UiState` y ViewModels | Clases de `domain` |
+| Dominio | `domain` | Los modelos y las interfaces de los repositorios | Nada de `ui` ni de `data` |
+| Datos | `data` | Las clases que implementan los repositorios y guardan los datos | Clases de `domain` |
 
-La regla es que el dominio no depende de nadie: `ui` y `data` usan sus clases, nunca al revés. La presentación tampoco conoce `data`: el ViewModel no sabe si los colores están en memoria, en Room o en internet. Por eso, cuando en la UD6 cambie `data`, ni `domain` ni `ui` tendrán que cambiar.
+La regla de dependencias es lo que da sentido a las capas: el dominio está en el centro y no depende de nadie. La presentación y los datos dependen del dominio, nunca al revés, y la presentación tampoco conoce la capa de datos: un ViewModel no sabe si los datos están en memoria, en Room o en internet. Por eso, cambiar la capa de datos no obliga a cambiar ni el dominio ni la presentación.
 
-Para crear los paquetes: clic derecho sobre `com.ejemplo.navegacion` → **New → Package**, y escribe el nombre después del punto (`domain.model`, `domain.repository`, `data.repository`, `ui.viewmodel`). Para mover archivos, selecciónalos, clic derecho → **Refactor → Move...** y elige el paquete. Android Studio cambia la línea `package` de cada archivo y los `import` de los que los usan. Al terminar el apartado 7, el proyecto queda así:
+Las capas se reflejan en paquetes, con uno más, `di`, para la inyección de dependencias del apartado 7:
+
+```text
+app/src/main/java/com/ejemplo/app/
+├── MiAplicacion.kt                 ← apartado 7.2
+├── MainActivity.kt
+├── data/
+│   └── repository/                 ← implementaciones de los repositorios
+├── di/                             ← módulos de Hilt (apartado 7)
+├── domain/
+│   ├── model/                      ← modelos
+│   └── repository/                 ← interfaces de los repositorios
+└── ui/                             ← pantallas y navegación
+    └── viewmodel/                  ← UiState y ViewModels
+```
+
+Para crear un paquete: clic derecho sobre el paquete principal → **New → Package**, y escribe el nombre después del punto (`domain.model`, `data.repository`...). Para mover archivos, selecciónalos, clic derecho → **Refactor → Move...** y elige el paquete. Android Studio cambia la línea `package` de cada archivo y los `import` de los archivos que los usan.
+
+Con esta estructura, la regla de dependencias se puede comprobar mirando los `import`: ningún archivo de `domain` debe importar nada de `ui` ni de `data`.
+
+### 6.2 El contrato: una interfaz en el dominio
+
+El repositorio se divide en dos partes. En el dominio queda solo qué operaciones ofrece, como una interfaz:
+
+```kotlin
+interface ElementoRepository {
+    suspend fun getAll(): List<Elemento>
+    suspend fun add(elemento: Elemento)
+    suspend fun delete(id: String)
+}
+```
+
+Una interfaz declara funciones sin escribir su código (UD1). Es un contrato: cualquier clase que implemente `ElementoRepository` se compromete a tener esas funciones, y el resto de la aplicación trabaja con `ElementoRepository` sin saber qué clase hay detrás. Las funciones son `suspend` porque cualquier implementación real (Room, una API) tardará.
+
+### 6.3 La implementación en la capa de datos
+
+En la capa de datos, una clase implementa la interfaz y escribe el código de cada función. Es la única que sabe dónde están los datos y en qué hilo leerlos:
+
+```kotlin
+class ElementoRepositoryImpl : ElementoRepository {
+
+    private val elementos = mutableListOf<Elemento>()
+
+    override suspend fun getAll(): List<Elemento> = withContext(Dispatchers.IO) {
+        delay(500)   // simula el tiempo de una base de datos
+        elementos.toList()
+    }
+
+    override suspend fun add(elemento: Elemento) {
+        withContext(Dispatchers.IO) {
+            delay(500)
+            elementos.add(elemento)
+        }
+    }
+
+    override suspend fun delete(id: String) {
+        withContext(Dispatchers.IO) {
+            delay(500)
+            elementos.removeAll { it.id == id }
+        }
+    }
+}
+```
+
+`: ElementoRepository` indica que la clase implementa la interfaz, y cada función lleva `override` porque escribe el código de una función declarada en ella. El nombre termina en `Impl` (implementación) por convenio. En la UD6 se escribirá otra implementación que guarde los elementos en Room, y el resto de la aplicación no lo notará.
+
+### 6.4 Inyección de dependencias: el ViewModel recibe el repositorio
+
+El ViewModel ya no puede escribir `ElementoRepository.getAll()`, porque `ElementoRepository` es una interfaz y no tiene datos. Necesita un objeto que la implemente. Podría crearlo él:
+
+```kotlin
+class ElementosViewModel : ViewModel() {
+    private val repositorio = ElementoRepositoryImpl()
+}
+```
+
+Pero entonces el ViewModel vuelve a estar atado a una implementación concreta: al llegar Room, habría que cambiarlo. La alternativa es recibirlo por el constructor:
+
+```kotlin
+class ElementosViewModel(
+    private val repositorio: ElementoRepository
+) : ViewModel() {
+```
+
+El tipo del parámetro es la interfaz, no `ElementoRepositoryImpl`: el ViewModel no sabe qué clase le van a entregar. El repositorio es una dependencia del ViewModel, un objeto que necesita para funcionar, y entregar las dependencias desde fuera en lugar de que la clase las cree se llama inyección de dependencias. Tiene tres ventajas:
+
+- **La clase no está atada a una implementación.** Cambiar de memoria a Room no obliga a cambiar el ViewModel.
+- **Se puede probar por separado.** En un test se le puede pasar un repositorio falso que devuelva siempre los mismos datos.
+- **Varias clases pueden compartir el mismo objeto.** Si dos ViewModels reciben el mismo repositorio, ven los mismos datos.
+
+El inconveniente es que alguien tiene que crear el repositorio y pasárselo al ViewModel. Además, el ViewModel no se crea con su constructor, sino con `viewModel()`, para que Android lo conserve al girar el móvil, y `viewModel()` solo sabe crear ViewModels sin parámetros. Si se intenta, la aplicación se cierra con un error que empieza por *Cannot create an instance of class*. Hilt resuelve las dos cosas (apartado 7).
+
+### 6.5 Ampliación: casos de uso
+
+> Este subapartado no es necesario para la versión 1.6 del proyecto.
+
+Clean Architecture añade al dominio otra pieza: los casos de uso. Un caso de uso es una clase que representa una sola acción de la aplicación, y sirve para sacar del ViewModel las reglas que no tienen que ver con la pantalla, como validar un dato antes de guardarlo:
+
+```kotlin
+class AnadirElementoUseCase @Inject constructor(
+    private val repositorio: ElementoRepository
+) {
+    suspend operator fun invoke(nombre: String): Boolean {
+        if (nombre.isBlank()) return false
+        repositorio.add(Elemento(nombre = nombre))
+        return true
+    }
+}
+```
+
+Recibe el repositorio por el constructor; `@Inject constructor` permite que Hilt lo cree (apartado 7.3). Su única función se llama `invoke` y está marcada como `operator`, lo que permite llamar al objeto como si fuera una función: el ViewModel lo recibe por su constructor y escribe `anadirElemento(nombre)`. Si la regla cambia, se cambia en un único sitio, y todas las pantallas que añaden elementos la cumplen.
+
+### 6.6 En la app de colores
+
+<img class="diagrama" src="./assets/img/ud5_capas.svg" alt="Las tres capas de la app de colores: ui con las pantallas y el ViewModel; domain con el modelo ColorItem y la interfaz ColorRepository; data con ColorRepositoryImpl. Las flechas van de ui a domain y de data a domain" style="width: 100%; height: auto;">
+
+Así quedan los paquetes al terminar este apartado y el siguiente:
 
 ```text
 app/src/main/java/com/ejemplo/navegacion/
-├── ColoresApp.kt                     ← nuevo en el apartado 7.2
+├── ColoresApp.kt                     ← apartado 7.8
 ├── MainActivity.kt
 ├── data/
 │   └── repository/
 │       └── ColorRepositoryImpl.kt    ← nuevo: las dos listas
 ├── di/
-│   └── AppModule.kt                  ← nuevo en el apartado 7.4
+│   └── AppModule.kt                  ← apartado 7.8
 ├── domain/
 │   ├── model/
 │   │   └── ColorItem.kt
@@ -1335,15 +1510,11 @@ app/src/main/java/com/ejemplo/navegacion/
         └── ColoresViewModel.kt
 ```
 
-Mueve ya `ColorItem.kt` a `domain.model`, `ColorRepository.kt` a `domain.repository`, `ColoresUiState.kt` y `ColoresViewModel.kt` a `ui.viewmodel`, y el resto de archivos de pantallas y navegación a `ui`. `MainActivity.kt` se queda donde está. La función `hex()` está en el mismo archivo que `ColorItem`: en los archivos que la usan, si aparece en rojo, pulsa **Alt + Intro** para importar `com.ejemplo.navegacion.domain.model.hex`.
+`ColorItem.kt` se mueve a `domain.model`, `ColorRepository.kt` a `domain.repository`, `ColoresUiState.kt` y `ColoresViewModel.kt` a `ui.viewmodel`, y el resto de pantallas y navegación a `ui`. La función `hex()` está en el mismo archivo que `ColorItem`: si aparece en rojo en algún archivo, **Alt + Intro** importa `com.ejemplo.navegacion.domain.model.hex`.
 
-### 6.2 El contrato: una interfaz en el dominio
-
-En el dominio solo queda qué operaciones ofrece el repositorio. **`domain/repository/ColorRepository.kt`** deja de ser un `object` con datos y pasa a ser una interfaz:
+**`ColorRepository.kt`** deja de ser un `object` y pasa a ser la interfaz con las cuatro operaciones de la app:
 
 ```kotlin
-package com.ejemplo.navegacion.domain.repository
-
 interface ColorRepository {
     suspend fun getMisColores(): List<ColorItem>
     suspend fun getColoresComunes(): List<ColorItem>
@@ -1352,65 +1523,26 @@ interface ColorRepository {
 }
 ```
 
-Una interfaz declara funciones sin escribir su código (UD1). Cualquier clase que implemente `ColorRepository` se compromete a tener esas cuatro funciones, y el resto de la aplicación trabaja con `ColorRepository` sin saber qué clase hay detrás. En la UD6 la clase que la implemente guardará los colores en Room; en la UD7, en una API.
-
-### 6.3 La implementación en la capa de datos
-
-El código que tenía el `object` del apartado 5 pasa a una clase nueva, **`data/repository/ColorRepositoryImpl.kt`**, que implementa la interfaz:
+El contenido del antiguo `object` pasa a la clase nueva **`data/repository/ColorRepositoryImpl.kt`**: las dos listas del apartado 2.2 y las cuatro funciones del apartado 5.5, cada una con `override`:
 
 ```kotlin
-package com.ejemplo.navegacion.data.repository
-
 class ColorRepositoryImpl : ColorRepository {
 
-    private val coloresComunes = listOf(
-        ColorItem(id = "amarillo", nombre = "Amarillo", valor = 0xFFFFEB3B),
-        ColorItem(id = "verde", nombre = "Verde", valor = 0xFF4CAF50),
-        ColorItem(id = "azul", nombre = "Azul", valor = 0xFF3F51B5),
-        ColorItem(id = "rojo", nombre = "Rojo", valor = 0xFFF44336),
-        ColorItem(id = "gris", nombre = "Gris", valor = 0xFF9E9E9E)
-    )
+    private val coloresComunes = listOf( /* ... los cinco colores comunes ... */ )
+    private val misColores = mutableListOf( /* ... Naranja y Morado ... */ )
 
-    private val misColores = mutableListOf(
-        ColorItem(id = "naranja", nombre = "Naranja", valor = 0xFFFF9800),
-        ColorItem(id = "morado", nombre = "Morado", valor = 0xFF9C27B0)
-    )
-```
-
-Las dos listas son las del apartado 2.2, con la misma diferencia: la de los comunes es una `List` y no hay ninguna función que la cambie. Debajo van las cuatro funciones del apartado 5, cada una con `override` delante, porque escribe el código de una función declarada en la interfaz:
-
-```kotlin
     override suspend fun getMisColores(): List<ColorItem> = withContext(Dispatchers.IO) {
-        delay(500)   // simula el tiempo de una base de datos o de internet
+        delay(500)
         misColores.toList()
     }
 
-    override suspend fun getColoresComunes(): List<ColorItem> = withContext(Dispatchers.IO) {
-        delay(500)
-        coloresComunes
-    }
-
-    override suspend fun addColor(color: ColorItem) {
-        withContext(Dispatchers.IO) {
-            delay(500)
-            misColores.add(color)
-        }
-    }
-
-    override suspend fun deleteColor(id: String) {
-        withContext(Dispatchers.IO) {
-            delay(500)
-            misColores.removeAll { it.id == id }
-        }
-    }
+    // ... getColoresComunes, addColor y deleteColor, con override
 }
 ```
 
-Esta clase es la única que sabe dónde están los datos y en qué hilo leerlos. Es la que se sustituirá en la UD6.
+La lista de comunes sigue siendo una `List` sin ninguna función que la cambie, como en el apartado 2.2. El código completo está en el apartado 8.3.
 
-### 6.4 El ViewModel recibe el repositorio
-
-El ViewModel ya no puede escribir `ColorRepository.getMisColores()`, porque `ColorRepository` es ahora una interfaz y no tiene datos. Necesita un objeto que la implemente, y en lugar de crearlo él, lo recibe por el constructor:
+En **`ColoresViewModel.kt`**, el repositorio pasa al constructor, y cada `ColorRepository.` del archivo pasa a ser `repositorio.` (**Ctrl + R** reemplaza todos a la vez):
 
 ```kotlin
 class ColoresViewModel(
@@ -1418,60 +1550,17 @@ class ColoresViewModel(
 ) : ViewModel() {
 ```
 
-El tipo del parámetro es `ColorRepository`, la interfaz, no `ColorRepositoryImpl`. El ViewModel no sabe qué clase le van a entregar. En el resto del archivo, cada `ColorRepository.` pasa a ser `repositorio.` (con **Ctrl + R** se pueden reemplazar todas a la vez):
-
-```kotlin
-            val misColores = repositorio.getMisColores()
-            val comunes = repositorio.getColoresComunes()
-```
-
-El repositorio es una dependencia del ViewModel: un objeto que necesita para funcionar. Recibir las dependencias por el constructor, en lugar de crearlas dentro de la clase, se llama inyección de dependencias. Gracias a ella el ViewModel no queda atado a una implementación, y en un test se le podría pasar un repositorio falso con datos fijos.
-
-Ejecuta la app. Compila, pero se cierra al arrancar, y en Logcat aparece un error que empieza por *Cannot create an instance of class ...ColoresViewModel*. `viewModel()` crea el ViewModel con su constructor sin parámetros, y ahora el constructor pide un `ColorRepository`. Alguien tiene que crear el `ColorRepositoryImpl`, crear el ViewModel pasándoselo y conservarlo al girar el móvil. Eso lo hace Hilt, en el apartado 7.
-
-### 6.5 Ampliación: casos de uso
-
-> Este subapartado no es necesario para la versión 1.6 del proyecto.
-
-Clean Architecture añade al dominio otra pieza: los casos de uso. Un caso de uso es una clase con una sola acción de la aplicación, y sirve para sacar del ViewModel las reglas que no son de pantalla. En la app de colores hay una: cómo se crea un color nuevo (nombre «Color N» y valor al azar). Si otra pantalla también permitiera añadir colores, habría que copiarla. Con un caso de uso queda en un único sitio, en `domain/usecase/AnadirColorUseCase.kt`:
-
-```kotlin
-class AnadirColorUseCase @Inject constructor(
-    private val repositorio: ColorRepository
-) {
-    suspend operator fun invoke(numero: Int) {
-        val color = ColorItem(
-            nombre = "Color $numero",
-            valor = 0xFF000000 or Random.nextLong(0x1000000)
-        )
-        repositorio.addColor(color)
-    }
-}
-```
-
-Recibe el repositorio por el constructor, igual que el ViewModel; `@Inject constructor` permite que Hilt lo cree (apartado 7.3). Su única función se llama `invoke` y está marcada como `operator`, lo que permite llamar al objeto como si fuera una función. El ViewModel lo recibe por el constructor en lugar del repositorio, y en `onAnadirColor` escribe solo:
-
-```kotlin
-            anadirColor(numero = _uiState.value.misColores.size + 1)
-```
-
-El ViewModel ya no sabe cómo se llama un color nuevo ni cómo se elige su valor. Si la regla cambia, se cambia en el caso de uso.
+Ejecuta la app. Compila, pero se cierra al arrancar, y en Logcat aparece *Cannot create an instance of class ...ColoresViewModel*: es el inconveniente del apartado 6.4. Lo resuelve Hilt en el apartado 7.8.
 
 ---
 
 ## 7. Inyección de dependencias con Hilt
 
-**Qué se quiere conseguir.** Que la app vuelva a arrancar. Hilt es una librería de Google que crea los objetos que necesitan las clases y se los entrega. Se le indica con anotaciones qué clases sabe crear y qué necesita cada una, y al compilar escribe el código que los crea.
-
-En la app de colores, Hilt tiene que resolver esta cadena:
-
-<img class="diagrama" src="./assets/img/ud5_hilt.svg" alt="Cadena de Hilt dentro del contenedor ColoresApp con @HiltAndroidApp: AppNavegacion, dentro de MainActivity con @AndroidEntryPoint, pide el ViewModel con hiltViewModel(); ColoresViewModel, con @HiltViewModel e @Inject constructor, necesita un ColorRepository; ColorRepository es una interfaz, y el @Binds de AppModule indica que se entregue ColorRepositoryImpl, que tiene @Singleton e @Inject constructor()" style="width: 100%; height: auto;">
-
-Cada anotación del diagrama se añade en uno de los subapartados siguientes.
+Hilt es una librería de Google que crea los objetos que necesitan las clases y se los entrega. Se le indica con anotaciones qué clases sabe crear y qué necesita cada una, y al compilar escribe el código que los crea en el orden correcto. Cuando una pantalla pide un ViewModel, Hilt mira qué necesita su constructor, crea esas dependencias (y las dependencias de esas dependencias) y construye el ViewModel con ellas, conservándolo además al girar el móvil.
 
 ### 7.1 Añadir Hilt al proyecto
 
-Hilt genera código al compilar: lee las anotaciones y escribe las clases que crean los objetos. Ese trabajo lo hace KSP (*Kotlin Symbol Processing*), una herramienta que procesa el código Kotlin durante la compilación. Por eso hay que añadir dos *plugins* además de las librerías.
+Hilt genera código al compilar: lee las anotaciones (`@Inject`, `@Module`...) y escribe las clases que crean los objetos. Ese trabajo lo hace KSP (*Kotlin Symbol Processing*), una herramienta que procesa el código Kotlin durante la compilación. Por eso hay que añadir dos *plugins* además de las librerías.
 
 En `build.gradle.kts (Project: ...)`, el del proyecto, se declaran los dos *plugins* con su versión:
 
@@ -1504,9 +1593,9 @@ dependencies {
 }
 ```
 
-- **`hilt-android`** es la librería con las anotaciones.
-- **`ksp("...hilt-compiler...")`** es el generador de código. Va con `ksp` en lugar de `implementation` porque solo se usa al compilar.
-- **`hilt-lifecycle-viewmodel-compose`** trae `hiltViewModel()`, la función de Compose que obtiene un ViewModel creado por Hilt.
+- **`hilt-android`** es la librería con las anotaciones y el código de Hilt.
+- **`ksp("...hilt-compiler...")`** es el generador de código. Va con `ksp` en lugar de `implementation` porque no forma parte de la aplicación: solo se usa al compilar.
+- **`hilt-lifecycle-viewmodel-compose`** trae `hiltViewModel()`, la función de Compose que obtiene un ViewModel creado por Hilt (apartado 7.6).
 
 Pulsa **Sync Now**. La versión de `hilt-android`, la de `hilt-compiler` y la del *plugin* deben ser la misma.
 
@@ -1514,7 +1603,172 @@ Pulsa **Sync Now**. La versión de `hilt-android`, la de `hilt-compiler` y la de
 
 ### 7.2 La aplicación y la Activity
 
-Hilt guarda los objetos que comparte toda la aplicación en la clase `Application`, un objeto que Android crea al arrancar, antes que cualquier `Activity`, y que dura mientras la aplicación esté abierta. Normalmente no hace falta escribirla, pero para Hilt hay que crear una. Crea **`ColoresApp.kt`** en el paquete principal, junto a `MainActivity.kt`:
+Hilt necesita un lugar donde guardar los objetos que comparte toda la aplicación, y ese lugar es la clase `Application`: un objeto que Android crea al arrancar la aplicación, antes que cualquier `Activity`, y que dura mientras la aplicación esté abierta. Por defecto no hace falta escribirla, pero para Hilt hay que crear una propia, en el paquete principal:
+
+```kotlin
+@HiltAndroidApp
+class MiAplicacion : Application()
+```
+
+`@HiltAndroidApp` hace que Hilt genere, a partir de esta clase, el contenedor con las dependencias de toda la aplicación. Android tiene que saber que debe usarla: en `AndroidManifest.xml` se añade el atributo `android:name` a la etiqueta `<application>`:
+
+```xml
+<application
+    android:name=".MiAplicacion"
+    android:allowBackup="true"
+    ... >
+```
+
+El punto delante del nombre indica que la clase está en el paquete de la aplicación.
+
+Además, cada `Activity` en la que se dibujen composables que pidan objetos a Hilt se marca con `@AndroidEntryPoint`:
+
+```kotlin
+@AndroidEntryPoint
+class MainActivity : ComponentActivity() {
+    // ... sin cambios
+}
+```
+
+`@AndroidEntryPoint` conecta la `Activity` con el contenedor de Hilt, y es lo que permite que `hiltViewModel()` funcione en los composables que se dibujan dentro de ella.
+
+### 7.3 Clases que Hilt sabe crear: Inject y Singleton
+
+Para que Hilt sepa crear una clase propia, se marca su constructor con `@Inject`. Para poner la anotación hay que escribir la palabra `constructor`, aunque el constructor esté vacío:
+
+```kotlin
+class ElementoRepositoryImpl @Inject constructor() : ElementoRepository {
+    // ...
+}
+```
+
+`@Inject constructor(...)` le dice dos cosas a Hilt: que puede crear la clase con ese constructor, y qué necesita para hacerlo, que son sus parámetros. Si el constructor tuviera parámetros, Hilt los crearía antes y se los pasaría. El `import` de `@Inject` es `javax.inject.Inject`.
+
+Por defecto, Hilt crea un objeto nuevo cada vez que alguien lo pide. Para un repositorio que guarda los datos en memoria eso es un problema: cada ViewModel que lo pidiera recibiría su propio repositorio, con su propia lista, y un elemento añadido desde una pantalla no aparecería en otra. Se evita con `@Singleton`:
+
+```kotlin
+@Singleton
+class ElementoRepositoryImpl @Inject constructor() : ElementoRepository {
+    // ...
+}
+```
+
+`@Singleton` hace que Hilt cree un solo objeto de esa clase para toda la aplicación y entregue siempre ese mismo a quien lo pida. El objeto vive en el contenedor de la clase `Application`, mientras la aplicación esté abierta. Es el mismo efecto que tenía un `object` en la UD3, pero ahora lo controla Hilt.
+
+> **La regla.** Lleva `@Singleton` todo objeto que guarde datos que deban compartirse (un repositorio con datos en memoria, y en la UD6 la base de datos) o que sea costoso de crear.
+
+### 7.4 Interfaces: un módulo con Binds
+
+Cuando un ViewModel pide un `ElementoRepository`, Hilt no puede crearlo: es una interfaz, no tiene constructor, y Hilt no puede adivinar qué clase la implementa. Se le explica en un módulo, una clase del paquete `di` (*dependency injection*) donde se indica cómo obtener lo que Hilt no puede crear solo:
+
+```kotlin
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class RepositorioModule {
+
+    @Binds
+    abstract fun bindElementoRepository(impl: ElementoRepositoryImpl): ElementoRepository
+}
+```
+
+- **`@Module`** marca la clase como módulo de Hilt.
+- **`@InstallIn(SingletonComponent::class)`** indica que lo que ofrece el módulo está disponible en toda la aplicación, en el contenedor de la clase `Application`.
+- **`@Binds`** asocia una interfaz con su implementación. La función se lee así: cuando alguien pida el tipo que devuelvo (`ElementoRepository`), entrégale el que recibo (`ElementoRepositoryImpl`). No tiene código: es `abstract` y Hilt escribe lo necesario. Por eso la clase también es `abstract`.
+
+Hilt sabe crear `ElementoRepositoryImpl` porque tiene `@Inject constructor`; con `@Binds` sabe además que es lo que hay que entregar cuando se pide la interfaz. Este es el único sitio de la aplicación donde aparece la relación entre las dos. Cuando en la UD6 exista una implementación con Room, bastará con cambiar aquí el parámetro. Cada interfaz de repositorio necesita su función `@Binds`.
+
+### 7.5 Objetos de librerías: Provides
+
+`@Inject constructor` solo se puede poner en clases propias. Para un objeto de una librería, que no se puede anotar, se usa `@Provides`: una función de un módulo que crea el objeto y lo devuelve.
+
+Un caso habitual es `FirebaseAuth`. Un repositorio de autenticación la recibe por el constructor, como cualquier dependencia:
+
+```kotlin
+@Singleton
+class AuthRepositoryImpl @Inject constructor(
+    private val auth: FirebaseAuth
+) : AuthRepository {
+    // ... iniciar sesión, registrar y cerrar sesión con auth
+}
+```
+
+Hilt no sabe crear un `FirebaseAuth`, porque esa clase es de Firebase y no tiene `@Inject constructor`. Se le explica con un módulo:
+
+```kotlin
+@Module
+@InstallIn(SingletonComponent::class)
+object FirebaseModule {
+
+    @Provides
+    @Singleton
+    fun provideFirebaseAuth(): FirebaseAuth = FirebaseAuth.getInstance()
+}
+```
+
+Cuando alguien pida un `FirebaseAuth`, Hilt llamará a `provideFirebaseAuth()` y entregará lo que devuelva; con `@Singleton`, solo la primera vez. Este módulo es un `object` y no una clase abstracta, porque su función sí tiene código.
+
+En la UD6 se usará `@Provides` para crear la base de datos de Room (`Room.databaseBuilder(...)`), y en la UD7 para crear el cliente de Retrofit.
+
+### 7.6 El ViewModel con Hilt
+
+Para que Hilt cree un ViewModel, se marca con `@HiltViewModel` y su constructor con `@Inject`:
+
+```kotlin
+@HiltViewModel
+class ElementosViewModel @Inject constructor(
+    private val repositorio: ElementoRepository
+) : ViewModel() {
+    // ...
+}
+```
+
+`@HiltViewModel` indica que es un ViewModel creado por Hilt, y `@Inject constructor` qué necesita. El `import` de `@HiltViewModel` es `dagger.hilt.android.lifecycle.HiltViewModel`.
+
+En Compose, el ViewModel se obtiene con `hiltViewModel()` en lugar de `viewModel()`:
+
+```kotlin
+val viewModel: ElementosViewModel = hiltViewModel()
+val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+```
+
+`hiltViewModel()` pide el ViewModel a Hilt, que sabe crearlo con sus parámetros y lo conserva al girar el móvil, igual que `viewModel()`. El `import` es `androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel`.
+
+Dónde se llama importa, como con `viewModel()` (apartado 2.3): fuera del `NavHost`, todas las pantallas comparten el mismo ViewModel; dentro de un `composable(...)` del `NavHost`, cada destino tiene el suyo. Lo primero se usa para los datos que comparten varias pantallas; lo segundo, para pantallas con estado propio, como un formulario de inicio de sesión.
+
+### 7.7 Resumen y errores frecuentes
+
+| Anotación | Dónde va | Qué hace |
+|---|---|---|
+| `@HiltAndroidApp` | La clase que hereda de `Application` | Crea el contenedor de dependencias de toda la aplicación |
+| `@AndroidEntryPoint` | Cada `Activity` que use Hilt | Conecta la `Activity` con el contenedor |
+| `@Inject constructor(...)` | Clases propias | Hilt puede crear la clase; los parámetros son sus dependencias |
+| `@Singleton` | Clase con `@Inject constructor`, o función `@Provides` | Hilt crea un único objeto para toda la aplicación |
+| `@Module` + `@InstallIn(SingletonComponent::class)` | Clase u `object` del paquete `di` | Explica cómo obtener objetos que Hilt no puede crear solo |
+| `@Binds` | Función abstracta de un módulo | Asocia una interfaz con su implementación |
+| `@Provides` | Función de un módulo `object` | Crea un objeto de una librería |
+| `@HiltViewModel` | Un ViewModel con `@Inject constructor` | Hilt crea el ViewModel; se obtiene con `hiltViewModel()` |
+
+Muchos errores de Hilt aparecen al compilar, antes de probar la aplicación. Los mensajes son largos; lo importante suele estar en la primera línea que empieza por `[Dagger/...]`.
+
+| Síntoma | Causa |
+|---|---|
+| Al compilar: `[Dagger/MissingBinding] ElementoRepository cannot be provided without an @Provides-annotated method` | Falta el `@Binds` de la interfaz, o el módulo no tiene `@Module` e `@InstallIn` |
+| Al compilar: `[Dagger/MissingBinding] ... cannot be provided without an @Inject constructor` | A una clase propia le falta `@Inject constructor` |
+| Al arrancar, se cierra: *Hilt Activity must be attached to an @HiltAndroidApp Application* | Falta `@HiltAndroidApp` en la clase `Application` o el atributo `android:name` en el manifiesto |
+| Al arrancar, se cierra al obtener el ViewModel | Falta `@AndroidEntryPoint` en la `Activity` |
+| Se cierra con *Cannot create an instance of class ...ViewModel* | Se ha usado `viewModel()` en lugar de `hiltViewModel()`, o al ViewModel le falta `@HiltViewModel` |
+| Un elemento añadido desde una pantalla no aparece en otra que usa otro ViewModel | El repositorio no tiene `@Singleton`: cada ViewModel tiene su propio repositorio con su propia lista |
+| Al sincronizar: error en el *plugin* `com.google.devtools.ksp` | La versión de KSP no es compatible con la de Android Gradle Plugin |
+
+### 7.8 En la app de colores
+
+Hilt tiene que resolver en la app de colores esta cadena:
+
+<img class="diagrama" src="./assets/img/ud5_hilt.svg" alt="Cadena de Hilt dentro del contenedor ColoresApp con @HiltAndroidApp: AppNavegacion, dentro de MainActivity con @AndroidEntryPoint, pide el ViewModel con hiltViewModel(); ColoresViewModel, con @HiltViewModel e @Inject constructor, necesita un ColorRepository; ColorRepository es una interfaz, y el @Binds de AppModule indica que se entregue ColorRepositoryImpl, que tiene @Singleton e @Inject constructor()" style="width: 100%; height: auto;">
+
+Después de añadir los *plugins* y las dependencias del apartado 7.1, cada pieza del diagrama recibe su anotación.
+
+La clase `Application` se llama **`ColoresApp.kt`** y va en el paquete principal, junto a `MainActivity.kt`:
 
 ```kotlin
 package com.ejemplo.navegacion
@@ -1523,54 +1777,18 @@ package com.ejemplo.navegacion
 class ColoresApp : Application()
 ```
 
-`@HiltAndroidApp` hace que Hilt genere a partir de esta clase el contenedor con los objetos de toda la aplicación. Para que Android use esta clase, en **`AndroidManifest.xml`** se añade el atributo `android:name` a la etiqueta `<application>`:
+En `AndroidManifest.xml`, la etiqueta `<application>` recibe `android:name=".ColoresApp"`, y en **`MainActivity.kt`** se añade `@AndroidEntryPoint` encima de la clase.
 
-```xml
-<application
-    android:name=".ColoresApp"
-    android:allowBackup="true"
-    ... >
-```
-
-El punto delante de `ColoresApp` indica que está en el paquete de la aplicación.
-
-La `Activity` en la que se dibujan los composables que piden objetos a Hilt se marca con `@AndroidEntryPoint`. En **`MainActivity.kt`** solo cambia la anotación:
-
-```kotlin
-@AndroidEntryPoint
-class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContent {
-            NavegacionTheme {
-                AppNavegacion()
-            }
-        }
-    }
-}
-```
-
-### 7.3 El repositorio que Hilt sabe crear
-
-Para que Hilt sepa crear una clase, se marca su constructor con `@Inject`. Para poner la anotación hay que escribir la palabra `constructor`, aunque esté vacío. En **`ColorRepositoryImpl.kt`**:
+**`ColorRepositoryImpl.kt`** lleva `@Inject constructor()` y `@Singleton`. En la app de colores solo hay un ViewModel y no se notaría la falta de `@Singleton`, pero las listas de colores están dentro de este objeto y deben ser únicas:
 
 ```kotlin
 @Singleton
 class ColorRepositoryImpl @Inject constructor() : ColorRepository {
-    // ... las dos listas y las cuatro funciones, sin cambios
+    // ... sin cambios
 }
 ```
 
-`@Inject constructor()` le dice a Hilt que puede crear un `ColorRepositoryImpl` con ese constructor y que no necesita nada para hacerlo. Si el constructor tuviera parámetros, Hilt los crearía antes y se los pasaría. El `import` de `@Inject` es `javax.inject.Inject`.
-
-`@Singleton` hace que Hilt cree un único `ColorRepositoryImpl` para toda la aplicación y entregue siempre ese a quien lo pida. Es necesario porque las listas de colores están dentro de este objeto: sin `@Singleton`, cada clase que pidiera el repositorio recibiría uno nuevo, con sus propias listas. En la app de colores solo lo pide un ViewModel y no se notaría, pero en un proyecto con varios ViewModels (por ejemplo, uno para la lista y otro para el formulario de alta), un elemento añadido desde el formulario no aparecería en la lista. Es el mismo efecto que tenía `object` en el apartado 2, pero ahora lo controla Hilt.
-
-> **La regla.** Lleva `@Singleton` todo objeto que guarde datos que deban compartirse (este repositorio, y en la UD6 la base de datos) o que sea costoso de crear.
-
-### 7.4 La interfaz: un módulo con Binds
-
-El ViewModel no pide un `ColorRepositoryImpl`, sino un `ColorRepository`. Es una interfaz, no tiene constructor, y Hilt no puede adivinar qué clase la implementa. Se lo explica un módulo. Crea el paquete `di` (*dependency injection*) y dentro el archivo **`AppModule.kt`**:
+En el paquete `di`, el archivo **`AppModule.kt`** asocia la interfaz con su implementación:
 
 ```kotlin
 package com.ejemplo.navegacion.di
@@ -1584,15 +1802,9 @@ abstract class RepositorioModule {
 }
 ```
 
-- **`@Module`** marca la clase como módulo de Hilt.
-- **`@InstallIn(SingletonComponent::class)`** indica que lo que ofrece el módulo está disponible en toda la aplicación, en el contenedor de `ColoresApp`.
-- **`@Binds`** asocia una interfaz con su implementación. La función se lee así: cuando alguien pida el tipo que devuelvo (`ColorRepository`), entrégale el que recibo (`ColorRepositoryImpl`). No tiene código: es `abstract` y Hilt escribe lo necesario. Por eso la clase también es `abstract`.
+La app de colores no usa ninguna librería que necesite `@Provides`.
 
-Es el único sitio de la aplicación donde aparece `ColorRepositoryImpl` junto a `ColorRepository`. En la UD6, cuando exista un repositorio con Room, bastará con cambiar aquí el parámetro por la nueva clase.
-
-### 7.5 El ViewModel con Hilt
-
-Falta que Hilt cree el ViewModel. En **`ColoresViewModel.kt`** se añaden dos anotaciones:
+**`ColoresViewModel.kt`** recibe las dos anotaciones:
 
 ```kotlin
 @HiltViewModel
@@ -1603,81 +1815,20 @@ class ColoresViewModel @Inject constructor(
 }
 ```
 
-`@HiltViewModel` indica que es un ViewModel creado por Hilt, y `@Inject constructor` qué necesita. El `import` de `@HiltViewModel` es `dagger.hilt.android.lifecycle.HiltViewModel`.
-
-En **`AppNavegacion.kt`**, `viewModel()` se cambia por `hiltViewModel()`:
+Y en **`AppNavegacion.kt`**, `viewModel()` se cambia por `hiltViewModel()`, en el mismo sitio: al principio de la función, fuera del `NavHost`, para que las listas, el detalle y el contador de la barra inferior compartan el mismo estado.
 
 ```kotlin
     val viewModel: ColoresViewModel = hiltViewModel()                // cambia
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 ```
 
-`hiltViewModel()` pide el ViewModel a Hilt, que sabe crearlo con sus parámetros y lo conserva al girar el móvil, igual que `viewModel()`. El `import` es `androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel`. Se mantiene la regla del apartado 2.3: se llama en `AppNavegacion`, fuera del `NavHost`, para que todas las pantallas compartan el mismo ViewModel.
-
-Ejecuta la app. Vuelve a arrancar y funciona como al final del apartado 5. En ningún archivo aparece `ColorRepositoryImpl()` ni `ColoresViewModel(...)`: al llamar a `hiltViewModel()`, Hilt ha seguido la cadena del diagrama, ha encontrado por el `@Binds` qué clase entregar como `ColorRepository`, ha creado el `ColorRepositoryImpl` y, con él, el ViewModel.
-
-### 7.6 Objetos de librerías: Provides
-
-`@Inject constructor` solo se puede poner en clases propias. Para un objeto de una librería, que no se puede anotar, se usa `@Provides`: una función de un módulo que crea el objeto y lo devuelve.
-
-La app de colores no lo necesita, pero el proyecto sí: el repositorio de autenticación de la versión 1.3 usa `FirebaseAuth`, que es una clase de Firebase. Con Hilt, el repositorio la recibe por el constructor:
-
-```kotlin
-@Singleton
-class AuthRepositoryImpl @Inject constructor(
-    private val auth: FirebaseAuth
-) : AuthRepository {
-    // ... iniciar sesión, registrar y cerrar sesión con auth
-}
-```
-
-Hilt no sabe crear un `FirebaseAuth`, porque esa clase no tiene `@Inject constructor`. Se le explica en un módulo, en el mismo `AppModule.kt`:
-
-```kotlin
-@Module
-@InstallIn(SingletonComponent::class)
-object FirebaseModule {
-
-    @Provides
-    @Singleton
-    fun provideFirebaseAuth(): FirebaseAuth = FirebaseAuth.getInstance()
-}
-```
-
-Cuando alguien pida un `FirebaseAuth`, Hilt llamará a `provideFirebaseAuth()` y entregará lo que devuelva; con `@Singleton`, solo la primera vez. Este módulo es un `object` y no una clase abstracta, porque su función sí tiene código. Para `AuthRepository` hace falta además su `@Binds` en `RepositorioModule`, como el de los colores.
-
-En la UD6 se usará `@Provides` para crear la base de datos de Room, y en la UD7 para el cliente de Retrofit.
-
-### 7.7 Resumen y errores frecuentes
-
-| Anotación | Dónde va | Qué hace |
-|---|---|---|
-| `@HiltAndroidApp` | La clase que hereda de `Application` | Crea el contenedor de toda la aplicación |
-| `@AndroidEntryPoint` | `MainActivity` | Conecta la `Activity` con el contenedor |
-| `@Inject constructor(...)` | Clases propias: repositorios, casos de uso | Hilt puede crear la clase; los parámetros son lo que necesita |
-| `@Singleton` | Clase con `@Inject constructor`, o función `@Provides` | Hilt crea un único objeto para toda la aplicación |
-| `@Module` + `@InstallIn(SingletonComponent::class)` | Clase u `object` del paquete `di` | Explica cómo obtener lo que Hilt no puede crear solo |
-| `@Binds` | Función abstracta de un módulo | Asocia una interfaz con su implementación |
-| `@Provides` | Función de un módulo `object` | Crea un objeto de una librería |
-| `@HiltViewModel` | ViewModel con `@Inject constructor` | Hilt crea el ViewModel; se obtiene con `hiltViewModel()` |
-
-Muchos errores de Hilt aparecen al compilar, antes de probar la aplicación. Los mensajes son largos; lo importante suele estar en la primera línea que empieza por `[Dagger/...]`.
-
-| Síntoma | Causa |
-|---|---|
-| Al compilar: `[Dagger/MissingBinding] ColorRepository cannot be provided without an @Provides-annotated method` | Falta el `@Binds` de la interfaz, o el módulo no tiene `@Module` e `@InstallIn` |
-| Al compilar: `[Dagger/MissingBinding] ... cannot be provided without an @Inject constructor` | A una clase propia le falta `@Inject constructor` |
-| Al arrancar, se cierra: *Hilt Activity must be attached to an @HiltAndroidApp Application* | Falta `@HiltAndroidApp` en `ColoresApp` o el atributo `android:name` en el manifiesto |
-| Al arrancar, se cierra al obtener el ViewModel | Falta `@AndroidEntryPoint` en `MainActivity` |
-| Al arrancar, se cierra: *Cannot create an instance of class ...ViewModel* | Se obtiene con `viewModel()` en lugar de `hiltViewModel()`, o le falta `@HiltViewModel` |
-| Un elemento añadido desde una pantalla no aparece en otra que usa otro ViewModel | El repositorio no tiene `@Singleton`: cada ViewModel tiene sus propias listas |
-| Al sincronizar: error en el *plugin* `com.google.devtools.ksp` | La versión de KSP no es compatible con la de Android Gradle Plugin |
+Ejecuta la app. Vuelve a arrancar y funciona como al final del apartado 5.5. En ningún archivo aparece `ColorRepositoryImpl()` ni `ColoresViewModel(...)`: al llamar a `hiltViewModel()`, Hilt ha seguido la cadena del diagrama, ha encontrado por el `@Binds` qué clase entregar como `ColorRepository`, ha creado el `ColorRepositoryImpl` y, con él, el ViewModel.
 
 ---
 
 ## 8. La aplicación completa
 
-Este apartado reúne el código final de la app de colores, para comparar con tu proyecto si algo no compila o no funciona. Los archivos de la UD4 que no aparecen aquí (`BarraSuperior.kt`, `MenuLateral.kt`, `Pantallas.kt`) no cambian, salvo la línea `package`, que pasa a ser `com.ejemplo.navegacion.ui` al moverlos (apartado 6.1).
+Este apartado reúne el código final de la app de colores, para comparar con tu proyecto si algo no compila o no funciona. Los archivos de la UD4 que no aparecen aquí (`BarraSuperior.kt`, `MenuLateral.kt`, `Pantallas.kt`) no cambian, salvo la línea `package`, que pasa a ser `com.ejemplo.navegacion.ui` al moverlos (apartado 6.6).
 
 ### 8.1 Gradle y manifiesto
 
@@ -1712,7 +1863,7 @@ dependencies {
 }
 ```
 
-**`AndroidManifest.xml`**: el atributo `android:name=".ColoresApp"` en `<application>` (apartado 7.2).
+**`AndroidManifest.xml`**: el atributo `android:name=".ColoresApp"` en `<application>` (apartado 7.8).
 
 ### 8.2 Capa de dominio
 
@@ -2000,7 +2151,7 @@ fun AppNavegacion() {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
-    // Un único ViewModel para todas las pantallas (apartados 2.3 y 7.5)
+    // Un único ViewModel para todas las pantallas (apartados 2.3 y 7.6)
     val viewModel: ColoresViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -2156,7 +2307,7 @@ La versión 1.6 del proyecto aplica a vuestra aplicación lo mismo que se ha hec
 | `ColorItem` en `domain/model` | El modelo de vuestro elemento |
 | Interfaz `ColorRepository` con cuatro funciones `suspend` | Interfaz con las operaciones del CRUD de la versión 1.2 (consultar, crear, editar y borrar) y la consulta de los elementos comunes de la versión 1.5. Editar sigue el mismo esquema que añadir |
 | `ColorRepositoryImpl` con `@Singleton`, los datos en memoria y `withContext(Dispatchers.IO)` | La implementación con vuestros datos en memoria. En la versión 2.0 se sustituirá por una con Room |
-| No lo tiene | Interfaz `AuthRepository` y `AuthRepositoryImpl`, que recibe `FirebaseAuth` por el `@Provides` del apartado 7.6 |
+| No lo tiene | Interfaz `AuthRepository` y `AuthRepositoryImpl`, que recibe `FirebaseAuth` por el `@Provides` del apartado 7.5 |
 | `RepositorioModule` con un `@Binds` | Un `@Binds` por cada interfaz de repositorio |
 | `ColoresUiState` con `cargando` | El `UiState` de cada ViewModel, con `cargando` y, si lo necesitáis, un mensaje de error |
 | `ColoresViewModel` con `StateFlow`, `viewModelScope.launch` y el repositorio en el constructor | Todos vuestros ViewModels, con `@HiltViewModel`. El de los elementos, obtenido una vez fuera del `NavHost`; el de inicio de sesión y registro puede obtenerse con `hiltViewModel()` dentro de su destino |
@@ -2226,7 +2377,7 @@ Continúa el proyecto de la actividad 1. Aplica cada ejercicio a las secciones d
 
 **Parte C. Capas y Hilt (apartados 6 y 7)**
 
-6. Crea los paquetes `domain`, `data`, `di` y `ui` y mueve los archivos como en el apartado 6.1.
+6. Crea los paquetes `domain`, `data`, `di` y `ui` y mueve los archivos como en el apartado 6.6.
 7. Convierte el repositorio en la interfaz `LibroRepository` y crea `LibroRepositoryImpl` en `data`. Haz que el ViewModel reciba el repositorio por el constructor, ejecuta y copia la primera línea del error que aparece en Logcat.
 8. Configura Hilt: *plugins* y dependencias, `Application` con `@HiltAndroidApp` registrada en el manifiesto, `@AndroidEntryPoint` en `MainActivity`, `@Inject constructor` y `@Singleton` en el repositorio, el `@Binds` en `AppModule.kt`, `@HiltViewModel` en el ViewModel y `hiltViewModel()` en `AppNavegacion`.
 9. Quita el `@Binds` y compila. Copia la primera línea del error y explica qué significa. Vuelve a ponerlo.
