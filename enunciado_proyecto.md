@@ -104,7 +104,7 @@ El orden recomendado es el siguiente:
 * [**Versión 1.3 (Autenticación con Firebase)**](versiones/version_1_3.md) <span class="etiqueta-investigacion">Investigación</span>: Incorporar registro, inicio de sesión y recuperación de contraseña con Firebase Auth. <span class="delivery-date">→ <strong>FECHA ENTREGA:</strong> 29/11/2026</span>
 * [**Versión 1.4 (Estructura de navegación)**](versiones/version_1_4.md): Conectar las pantallas mediante `ModalNavigationDrawer`, `TopAppBar` con menú de opciones, `NavigationBar` y `NavHost`. <span class="delivery-date">→ <strong>FECHA ENTREGA:</strong> 08/12/2026</span>
 * [**Versión 1.5 (Lista global y datos compartidos)**](versiones/version_1_5.md): Añadir una segunda lista con elementos comunes para todos los usuarios. <span class="delivery-date">→ <strong>FECHA ENTREGA:</strong> 13/12/2026</span>
-* [**Versión 1.6 (Arquitectura MVVM + Hilt)**](versiones/version_1_6.md): Organizar el código con MVVM, `StateFlow`, `UiState` y Hilt.
+* [**Versión 1.6 (Arquitectura MVVM + Hilt)**](versiones/version_1_6.md) <span class="etiqueta-investigacion">Investigación</span>: Organizar el código con MVVM, `StateFlow`, `UiState` y Hilt. <span class="delivery-date">→ <strong>FECHA ENTREGA:</strong> 17/01/2027</span>
 * [**Versión 2.0 (Persistencia local con Room)**](versiones/version_2_0.md): Sustituir los datos temporales por una base de datos local Room.
 * [**Versión 3.1 (Cámara y multimedia)**](versiones/version_3_1.md): Añadir la captura de imágenes y un reproductor de audio o vídeo.
 * [**Versión 3.2 (Geolocalización)**](versiones/version_3_2.md): Guardar las coordenadas de los elementos y mostrar su ubicación en un mapa.
@@ -131,7 +131,7 @@ Las siguientes versiones del proyecto se utilizarán como evidencias prácticas 
 | **UD2: Layout de usuario** | Versión 1.0, con el prototipo de pantallas, y Versión 1.1, con la primera interfaz funcional en Jetpack Compose, sus layouts y modificadores. |
 | **UD3: Listas, diálogos y arquitectura MVVM** | Versión 1.2, con el CRUD en memoria, los formularios y el listado de elementos. |
 | **UD4: Navegación y menús** | Versión 1.3 (de investigación), con las pantallas de registro, inicio de sesión y recuperación de contraseña; y Versión 1.4, con la navegación entre pantallas, el `Navigation Drawer`, la `TopAppBar` con menú de opciones y la `NavigationBar`. |
-| **UD5: Patrones de diseño** | Versión 1.5, con las dos listas principales (elementos propios y elementos comunes); y Versión 1.6, con la organización del proyecto mediante MVVM, repositorios, `UiState`, `StateFlow` e inyección de dependencias con Hilt. |
+| **UD5: Patrones de diseño** | Versión 1.5, con las dos listas principales (elementos propios y elementos comunes); y Versión 1.6 (de investigación), con la organización del proyecto mediante MVVM, repositorios, `UiState`, `StateFlow` e inyección de dependencias con Hilt. |
 | **UD6: Almacenamiento local con Room** | Versión 2.0, con la sustitución de los datos en memoria por una base de datos local Room; y Versión 3.2, con la navegación a la pantalla de detalle y la visualización de la ubicación. |
 | **UD7: Servicios y conexión API REST mediante Retrofit** | Versión 4.1, con la conexión de la aplicación Android a la API REST, autenticación mediante JWT y sincronización de datos e imágenes. |
 | **UD8: Utilización de librerías multimedia** | Versión 3.1, con la incorporación de la cámara y del reproductor de audio o vídeo mediante las librerías correspondientes. |
