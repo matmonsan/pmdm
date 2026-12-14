@@ -142,3 +142,15 @@ Las siguientes versiones del proyecto se utilizarán como evidencias prácticas 
 3. **Vídeo Explicativo:** En la tarea habilitada en Moodle, se adjuntará obligatoriamente un enlace a un vídeo explicativo grabado mostrando el funcionamiento de la aplicación en un dispositivo físico o emulador. En la misma entrega se incluirá la URL del repositorio Git del proyecto.
    > Si el código subido al repositorio no coincide con la funcionalidad mostrada en el vídeo, la versión será evaluada automáticamente con una nota de 0.0.
 4. **Política de Entregas Continuas:** La no entrega de más de **2 versiones contiguas** implicará el suspenso automático del módulo. No se permiten entregas fuera de plazo.
+
+### Entregas que no se corregirán a partir de la Versión 1.6
+
+A partir de la **Versión 1.6** no se corregirán, y contarán como **no entregadas**:
+
+- Las entregas que lleguen fuera de plazo, salvo que el profesor haya dado autorización al alumno por un caso debidamente justificado.
+- Las versiones que no estén entregadas en Moodle, aunque el código esté en el repositorio. Lo que cuenta es la entrega en Moodle dentro del plazo.
+- Las entregas sin vídeo de la app funcionando, en el que se vea todo lo que pide el enunciado de la versión.
+- Las entregas sin documentación en PDF con las capturas que pide el enunciado.
+- Las entregas sin la URL del repositorio, o cuyo repositorio no tenga los commits de esa versión hechos dentro del plazo.
+
+> **Importante:** la memoria en PDF debe estar redactada por el propio alumno. Cualquier memoria generada con inteligencia artificial contará también como **no entregada**.
