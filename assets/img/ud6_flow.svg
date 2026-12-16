@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="360" viewBox="0 0 900 360" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#37474F"/>
+    </marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2E7D32"/>
+    </marker>
+  </defs>
+  <rect width="900" height="360" fill="#FFFFFF"/>
+
+  <text x="40" y="34" font-size="15" font-weight="bold" fill="#263238">Ida: la acción del usuario llega a la base de datos</text>
+
+  <rect x="30" y="50" width="160" height="70" rx="10" fill="#E3F2FD" stroke="#1565C0" stroke-width="2"/>
+  <text x="110" y="80" text-anchor="middle" font-size="14" font-weight="bold" fill="#0D47A1">Pantalla</text>
+  <text x="110" y="100" text-anchor="middle" font-size="12" fill="#0D47A1">pulsa «+»</text>
+
+  <rect x="250" y="50" width="180" height="70" rx="10" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+  <text x="340" y="80" text-anchor="middle" font-size="14" font-weight="bold" fill="#1B5E20">ViewModel</text>
+  <text x="340" y="100" text-anchor="middle" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1B5E20">onAnadir()</text>
+
+  <rect x="490" y="50" width="170" height="70" rx="10" fill="#ECEFF1" stroke="#455A64" stroke-width="2"/>
+  <text x="575" y="80" text-anchor="middle" font-size="14" font-weight="bold" fill="#263238">Repositorio</text>
+  <text x="575" y="100" text-anchor="middle" font-size="12" font-family="Consolas, Menlo, monospace" fill="#263238">add()</text>
+
+  <rect x="720" y="50" width="160" height="70" rx="10" fill="#FFF8E1" stroke="#F9A825" stroke-width="2"/>
+  <text x="800" y="80" text-anchor="middle" font-size="14" font-weight="bold" fill="#E65100">Room</text>
+  <text x="800" y="100" text-anchor="middle" font-size="12" font-family="Consolas, Menlo, monospace" fill="#E65100">INSERT</text>
+
+  <line x1="192" y1="85" x2="246" y2="85" stroke="#37474F" stroke-width="2.5" marker-end="url(#f)"/>
+  <line x1="432" y1="85" x2="486" y2="85" stroke="#37474F" stroke-width="2.5" marker-end="url(#f)"/>
+  <line x1="662" y1="85" x2="716" y2="85" stroke="#37474F" stroke-width="2.5" marker-end="url(#f)"/>
+
+  <!-- giro -->
+  <path d="M800,122 L800,190" stroke="#2E7D32" stroke-width="2.5" fill="none" marker-end="url(#g)"/>
+  <text x="812" y="150" font-size="12" fill="#1B5E20">la tabla ha</text>
+  <text x="812" y="166" font-size="12" fill="#1B5E20">cambiado</text>
+
+  <text x="40" y="180" font-size="15" font-weight="bold" fill="#2E7D32">Vuelta: Room avisa sola, nadie vuelve a pedir la lista</text>
+
+  <rect x="720" y="195" width="160" height="80" rx="10" fill="#FFF8E1" stroke="#F9A825" stroke-width="2"/>
+  <text x="800" y="222" text-anchor="middle" font-size="13" font-weight="bold" fill="#E65100">Repite el SELECT</text>
+  <text x="800" y="242" text-anchor="middle" font-size="12" fill="#E65100">y el Flow emite</text>
+  <text x="800" y="260" text-anchor="middle" font-size="12" fill="#E65100">la lista nueva</text>
+
+  <rect x="490" y="195" width="170" height="80" rx="10" fill="#ECEFF1" stroke="#455A64" stroke-width="2"/>
+  <text x="575" y="225" text-anchor="middle" font-size="14" font-weight="bold" fill="#263238">Repositorio</text>
+  <text x="575" y="246" text-anchor="middle" font-size="12" font-family="Consolas, Menlo, monospace" fill="#263238">map { toDomain() }</text>
+
+  <rect x="250" y="195" width="180" height="80" rx="10" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+  <text x="340" y="222" text-anchor="middle" font-size="14" font-weight="bold" fill="#1B5E20">ViewModel</text>
+  <text x="340" y="242" text-anchor="middle" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1B5E20">collect { ... }</text>
+  <text x="340" y="260" text-anchor="middle" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1B5E20">_uiState.update</text>
+
+  <rect x="30" y="195" width="160" height="80" rx="10" fill="#E3F2FD" stroke="#1565C0" stroke-width="2"/>
+  <text x="110" y="225" text-anchor="middle" font-size="14" font-weight="bold" fill="#0D47A1">Pantalla</text>
+  <text x="110" y="246" text-anchor="middle" font-size="12" fill="#0D47A1">se redibuja</text>
+
+  <line x1="716" y1="235" x2="664" y2="235" stroke="#2E7D32" stroke-width="2.5" marker-end="url(#g)"/>
+  <line x1="486" y1="235" x2="434" y2="235" stroke="#2E7D32" stroke-width="2.5" marker-end="url(#g)"/>
+  <line x1="246" y1="235" x2="194" y2="235" stroke="#2E7D32" stroke-width="2.5" marker-end="url(#g)"/>
+
+  <text x="450" y="315" text-anchor="middle" font-size="13" fill="#263238">La vuelta ocurre igual si el cambio lo hace otra pantalla, otro ViewModel o el Database Inspector:</text>
+  <text x="450" y="335" text-anchor="middle" font-size="13" fill="#263238">quien observa la tabla recibe siempre su contenido actual.</text>
+</svg>

@@ -16,6 +16,7 @@ description: "<strong>Profesor:</strong> Matías Montávez Sánchez"
 ## [UD 3: Listas, diálogos y arquitectura MVVM](ud3.md)
 ## [UD 4: Navegación y menús](ud4.md)
 ## [UD 5: Patrones de diseño](ud5.md)
+## [UD 6: Almacenamiento local con Room](ud6.md)
 
 ---
 
