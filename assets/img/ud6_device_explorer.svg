@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="13">
+  <!-- Ventana -->
+  <rect x="0" y="0" width="960" height="470" rx="8" fill="#1E1F22"/>
+  <rect x="0" y="0" width="960" height="34" rx="8" fill="#2B2D30"/>
+  <rect x="0" y="26" width="960" height="8" fill="#2B2D30"/>
+  <circle cx="18" cy="17" r="5" fill="#5A5D63"/>
+  <circle cx="36" cy="17" r="5" fill="#5A5D63"/>
+  <circle cx="54" cy="17" r="5" fill="#5A5D63"/>
+  <text x="480" y="22" text-anchor="middle" fill="#9DA0A8" font-size="12">Saludo – Android Studio</text>
+
+  <!-- Panel Device Explorer -->
+  <rect x="0" y="34" width="400" height="436" fill="#2B2D30"/>
+  <line x1="400" y1="34" x2="400" y2="470" stroke="#1E1F22" stroke-width="2"/>
+  <text x="14" y="56" fill="#DFE1E5" font-weight="600">Device Explorer</text>
+  <text x="14" y="82" fill="#DFE1E5">Files</text>
+  <rect x="10" y="88" width="38" height="2" fill="#3574F0"/>
+  <text x="62" y="82" fill="#8C8F96">Processes</text>
+
+  <rect x="12" y="98" width="376" height="26" rx="4" fill="#1E1F22" stroke="#43454A"/>
+  <text x="22" y="115" fill="#DFE1E5">Medium Phone API 35</text>
+  <text x="372" y="115" fill="#8C8F96" text-anchor="end">▾</text>
+
+  <line x1="0" y1="134" x2="400" y2="134" stroke="#393B40"/>
+  <text x="14" y="151" fill="#8C8F96" font-size="12">Name</text>
+  <text x="250" y="151" fill="#8C8F96" font-size="12">Permissions</text>
+  <text x="345" y="151" fill="#8C8F96" font-size="12">Size</text>
+  <line x1="0" y1="159" x2="400" y2="159" stroke="#393B40"/>
+
+  <g fill="#DFE1E5">
+    <text x="14" y="180"><tspan fill="#8C8F96">▸</tspan>  <tspan fill="#E8B75B">■</tspan> acct</text>
+    <text x="14" y="202"><tspan fill="#8C8F96">▸</tspan>  <tspan fill="#E8B75B">■</tspan> apex</text>
+    <text x="14" y="224"><tspan fill="#8C8F96">▾</tspan>  <tspan fill="#E8B75B">■</tspan> data</text>
+    <text x="34" y="246"><tspan fill="#8C8F96">▸</tspan>  <tspan fill="#E8B75B">■</tspan> app</text>
+    <text x="34" y="268"><tspan fill="#8C8F96">▾</tspan>  <tspan fill="#E8B75B">■</tspan> data</text>
+    <text x="54" y="290"><tspan fill="#8C8F96">▸</tspan>  <tspan fill="#E8B75B">■</tspan> com.android.settings</text>
+    <text x="54" y="312"><tspan fill="#8C8F96">▾</tspan>  <tspan fill="#E8B75B">■</tspan> com.ejemplo.saludo</text>
+    <text x="74" y="334"><tspan fill="#8C8F96">▸</tspan>  <tspan fill="#E8B75B">■</tspan> cache</text>
+    <text x="74" y="356"><tspan fill="#8C8F96">▸</tspan>  <tspan fill="#E8B75B">■</tspan> code_cache</text>
+    <text x="74" y="378"><tspan fill="#8C8F96">▾</tspan>  <tspan fill="#E8B75B">■</tspan> shared_prefs</text>
+  </g>
+  <rect x="0" y="385" width="400" height="22" fill="#2E436E"/>
+  <text x="94" y="400" fill="#FFFFFF"><tspan fill="#6FB3FF">▤</tspan>  saludo.xml</text>
+  <text x="250" y="400" fill="#C9CCD3" font-size="12">-rw-rw----</text>
+  <text x="345" y="400" fill="#C9CCD3" font-size="12">152 B</text>
+  <text x="54" y="428" fill="#DFE1E5"><tspan fill="#8C8F96">▸</tspan>  <tspan fill="#E8B75B">■</tspan> com.google.android.gms</text>
+
+  <!-- Editor -->
+  <rect x="402" y="34" width="558" height="32" fill="#1E1F22"/>
+  <text x="418" y="55" fill="#DFE1E5"><tspan fill="#6FB3FF">▤</tspan>  saludo.xml</text>
+  <text x="518" y="55" fill="#8C8F96" font-size="11">×</text>
+  <rect x="402" y="64" width="130" height="2" fill="#3574F0"/>
+  <line x1="402" y1="66" x2="960" y2="66" stroke="#393B40"/>
+  <rect x="402" y="67" width="558" height="26" fill="#2B2D30"/>
+  <text x="418" y="85" fill="#9DA0A8" font-size="12">This file is read-only</text>
+
+  <g fill="#5E6168" font-family="Consolas, 'JetBrains Mono', monospace" font-size="13" text-anchor="end">
+    <text x="436" y="122">1</text>
+    <text x="436" y="144">2</text>
+    <text x="436" y="166">3</text>
+    <text x="436" y="188">4</text>
+    <text x="436" y="210">5</text>
+  </g>
+  <g font-family="Consolas, 'JetBrains Mono', monospace" font-size="13" xml:space="preserve">
+    <text x="452" y="122"><tspan fill="#D5B778">&lt;?xml</tspan><tspan fill="#BCBEC4"> version=</tspan><tspan fill="#6AAB73">'1.0'</tspan><tspan fill="#BCBEC4"> encoding=</tspan><tspan fill="#6AAB73">'utf-8'</tspan><tspan fill="#BCBEC4"> standalone=</tspan><tspan fill="#6AAB73">'yes'</tspan><tspan fill="#D5B778"> ?&gt;</tspan></text>
+    <text x="452" y="144"><tspan fill="#D5B778">&lt;map&gt;</tspan></text>
+    <text x="452" y="166"><tspan fill="#D5B778">    &lt;string</tspan><tspan fill="#BCBEC4"> name=</tspan><tspan fill="#6AAB73">"nombre"</tspan><tspan fill="#D5B778">&gt;</tspan><tspan fill="#BCBEC4">Ana</tspan><tspan fill="#D5B778">&lt;/string&gt;</tspan></text>
+    <text x="452" y="188"><tspan fill="#D5B778">    &lt;int</tspan><tspan fill="#BCBEC4"> name=</tspan><tspan fill="#6AAB73">"aperturas"</tspan><tspan fill="#BCBEC4"> value=</tspan><tspan fill="#6AAB73">"3"</tspan><tspan fill="#D5B778"> /&gt;</tspan></text>
+    <text x="452" y="210"><tspan fill="#D5B778">&lt;/map&gt;</tspan></text>
+  </g>
+
+  <text x="14" y="458" fill="#8C8F96" font-size="11">Botón derecho en la carpeta → Synchronize para ver los cambios</text>
+</svg>

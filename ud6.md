@@ -69,46 +69,155 @@ No todos los datos necesitan una base de datos. Si hay una sesión iniciada, el 
 
 **SharedPreferences** guarda pares clave-valor: cada valor tiene un nombre, la clave, con el que se guarda y se recupera. Los pares se escriben en un archivo XML pequeño en la carpeta privada de la aplicación (`/data/data/<paquete>/shared_prefs/`), así que sobreviven al cierre y se borran al desinstalar. Solo admite tipos sencillos: `String`, `Int`, `Long`, `Float`, `Boolean` y `Set<String>`.
 
-### 2.1 Leer y escribir preferencias
+### 2.1 Trabajar con preferencias
 
-Las preferencias se obtienen de un contexto, indicando el nombre del archivo:
+Trabajar con SharedPreferences consiste en cuatro operaciones: obtener el objeto de preferencias, leer valores, escribirlos y borrarlos. Cada una se explica primero por sí misma y después dentro de un composable, que es donde se usan en las primeras pantallas. Los ejemplos usan un archivo `"ajustes"` con dos valores: si está activado el modo oscuro y el nombre del usuario.
+
+#### Creación
+
+Para leer o escribir preferencias hace falta un objeto `SharedPreferences`, y ese objeto no se crea con un constructor: se le pide a Android a través de un contexto.
+
+`Context` es la clase de Android que da acceso a lo que pertenece a la aplicación: sus recursos (`strings.xml`, imágenes), sus carpetas privadas, sus bases de datos y sus preferencias. No hace falta crearlo, porque varias clases de Android ya son un contexto: `Activity` hereda de `Context`, y también `Application`. Con el contexto se llama a `getSharedPreferences`:
 
 ```kotlin
 val prefs = context.getSharedPreferences("ajustes", Context.MODE_PRIVATE)
 ```
 
-`"ajustes"` es el nombre del archivo (`ajustes.xml`); una aplicación puede tener varios. `Context.MODE_PRIVATE` indica que solo esta aplicación puede leerlo. Desde una `Activity` también existe `getPreferences(Context.MODE_PRIVATE)`, que da un archivo propio de esa `Activity` sin indicar nombre; en una aplicación de Compose, con una sola `Activity`, se usa `getSharedPreferences` con nombre.
+`"ajustes"` es el nombre del archivo, sin extensión; Android le añade `.xml`. Una aplicación puede tener varios archivos de preferencias, cada uno con su nombre, por ejemplo uno para los ajustes y otro para la sesión. `Context.MODE_PRIVATE` indica que solo esta aplicación puede leerlo; los demás modos están obsoletos y no se usan.
 
-**Escribir.** Se abre un bloque `edit { }`, se ponen los valores con la función de su tipo y, al cerrar el bloque, se guardan:
+La primera vez que se llama a `getSharedPreferences` con un nombre, Android lee el archivo y carga todos sus valores en memoria. Las llamadas siguientes con el mismo nombre devuelven ese mismo objeto, sin volver a leer el archivo, así que las lecturas posteriores son inmediatas: se hacen sobre la copia en memoria. Si el archivo todavía no existe, devuelve unas preferencias vacías; el archivo no se crea hasta que se escribe algo en él.
+
+Da igual qué contexto se use: el archivo de preferencias pertenece a la aplicación, no a la `Activity` ni a la pantalla, y todos los contextos de la misma aplicación abren el mismo archivo. Lo que cambia es cómo se consigue el contexto según dónde esté el código. Dentro de una `Activity`, la propia `Activity` es el contexto y la función se llama directamente. En una clase que no es de interfaz, como un repositorio, el contexto se recibe en el constructor; con Hilt se pide con la anotación `@ApplicationContext`, que se ve en el apartado 2.3.
+
+En un composable no hay `this` que sea un contexto. Compose lo ofrece con `LocalContext.current`, que devuelve la `Activity` en la que se está dibujando la pantalla:
+
+```kotlin
+@Composable
+fun PantallaAjustes() {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("ajustes", Context.MODE_PRIVATE) }
+    // ...
+}
+```
+
+Un composable se ejecuta de nuevo cada vez que la pantalla se redibuja. `remember` guarda el resultado del bloque entre llaves la primera vez y lo devuelve en los redibujados siguientes, así que las preferencias se piden una sola vez.
+
+#### Lectura
+
+Para leer se usa la función `get` del tipo, con la clave y un valor por defecto:
+
+```kotlin
+val oscuro = prefs.getBoolean("modo_oscuro", false)
+val tamano = prefs.getInt("tamano_texto", 16)
+val nombre = prefs.getString("nombre", null)   // String?
+```
+
+El valor por defecto es lo que se devuelve si la clave no existe, por ejemplo la primera vez que se abre la aplicación. No hace falta comprobar antes si la clave existe. `getString` devuelve un `String?`, porque el valor por defecto puede ser `null`; así se distingue entre «no hay nombre guardado» y un nombre vacío.
+
+En un composable, lo leído no se guarda en una variable normal, sino en un estado de Compose:
+
+```kotlin
+var oscuro by remember { mutableStateOf(prefs.getBoolean("modo_oscuro", false)) }
+var nombre by remember { mutableStateOf(prefs.getString("nombre", null)) }
+```
+
+Cada línea se lee de dentro hacia fuera. En el centro está la lectura de las preferencias, y el valor leído se usa como valor inicial de un estado. `mutableStateOf` crea un estado que guarda un valor de cualquier tipo; aquí, un `Boolean` y un `String?`. Para los números existen versiones propias, `mutableIntStateOf`, `mutableLongStateOf` y `mutableFloatStateOf`, que guardan el número sin convertirlo en objeto cada vez que cambia:
+
+```kotlin
+var tamano by remember { mutableIntStateOf(prefs.getInt("tamano_texto", 16)) }
+```
+
+Hace falta el estado porque Compose solo vuelve a dibujar la pantalla cuando cambia un estado que ella usa. Las preferencias no avisan a nadie cuando se escribe en ellas: si un botón guarda un valor nuevo en las preferencias y la pantalla lo muestra leyendo directamente con `getBoolean`, la pantalla no se entera del cambio y sigue mostrando el valor antiguo.
+
+`remember` hace que el bloque se ejecute una sola vez, al aparecer la pantalla. Sin él, cada redibujado volvería a leer las preferencias y crearía un estado nuevo, perdiendo el valor actual. `by` permite usar el estado como una variable normal, sin escribir `.value`: `oscuro` se lee y se asigna directamente. Por eso se declara con `var`, ya que al escribir habrá que asignarle el valor nuevo.
+
+#### Escritura
+
+Para escribir se abre un bloque `edit { }`, se ponen los valores con la función `put` de su tipo y, al cerrar el bloque, se guardan:
 
 ```kotlin
 prefs.edit {
     putBoolean("modo_oscuro", true)
     putInt("tamano_texto", 18)
-    putString("ultimo_correo", "ana@ejemplo.com")
+    putString("nombre", "Ana")
 }
 ```
 
-`edit { }` es una función de extensión de `core-ktx`, que ya está en los proyectos de Compose (`import androidx.core.content.edit`). Por dentro obtiene el editor, ejecuta el bloque y llama a `apply()`, que guarda los cambios en memoria al momento y los escribe en el archivo en segundo plano. Existe también `commit()`, que espera a que el archivo esté escrito y devuelve `true` o `false`; se pide con `edit(commit = true) { ... }`, pero bloquea el hilo y casi nunca hace falta.
+Si la clave ya existía, su valor se sustituye; si no, se añade. `edit { }` es una función de extensión de `core-ktx`, que ya está en los proyectos de Compose (`import androidx.core.content.edit`). Por dentro obtiene el editor, ejecuta el bloque y llama a `apply()`, que guarda los cambios en memoria al momento y los escribe en el archivo en segundo plano. Existe también `commit()`, que espera a que el archivo esté escrito y devuelve `true` o `false`; se pide con `edit(commit = true) { ... }`, pero bloquea el hilo y casi nunca hace falta.
 
-**Leer.** Se usa la función `get` del tipo, con la clave y un valor por defecto:
+En un composable, la escritura se hace en respuesta a una acción del usuario, dentro del `onClick` de un botón o del `onCheckedChange` de un interruptor:
 
 ```kotlin
-val oscuro = prefs.getBoolean("modo_oscuro", false)
-val tamano = prefs.getInt("tamano_texto", 16)
-val correo = prefs.getString("ultimo_correo", null)   // String?
+Switch(
+    checked = oscuro,
+    onCheckedChange = { activado ->
+        prefs.edit { putBoolean("modo_oscuro", activado) }
+        oscuro = activado
+    }
+)
 ```
 
-El valor por defecto es lo que se devuelve si la clave no existe, por ejemplo la primera vez que se abre la aplicación. No hace falta comprobar antes si la clave existe.
+El valor está en dos sitios, las preferencias y el estado, así que la acción actualiza los dos. Escribir en las preferencias hace que el dato sobreviva al cierre de la aplicación; asignar el estado hace que la pantalla se redibuje y lo muestre al momento. Si solo se escribiera en las preferencias, el interruptor no cambiaría hasta volver a abrir la pantalla; si solo se asignara el estado, el cambio se perdería al cerrar la aplicación.
 
-**Borrar.** También dentro de `edit { }`, con `remove` para una clave o `clear` para todas:
+#### Borrado
+
+Borrar también se hace dentro de `edit { }`, con `remove` para una clave o `clear` para todas las del archivo:
 
 ```kotlin
-prefs.edit { remove("tamano_texto") }
+prefs.edit { remove("nombre") }
 prefs.edit { clear() }
 ```
 
+Después de borrar una clave, leerla devuelve otra vez el valor por defecto, como si nunca se hubiera escrito. `clear` vacía el archivo, pero no lo elimina.
+
+En un composable, igual que al escribir, se borra en las preferencias y se devuelve el estado a su valor por defecto:
+
+```kotlin
+Button(onClick = {
+    prefs.edit { clear() }
+    oscuro = false
+    nombre = null
+}) { Text("Restablecer") }
+```
+
+El valor que se asigna al estado es el mismo valor por defecto que se usa al leer. Así la pantalla muestra justo lo que se leería al volver a abrirla.
+
 > **Las claves, en constantes.** Una errata en una clave (`"modo_oscuro"` en un sitio y `"modoOscuro"` en otro) no da ningún error: simplemente se lee una clave que nunca se ha escrito y se obtiene el valor por defecto. Por eso las claves se guardan en constantes, en un único sitio.
+
+#### Dónde está el archivo
+
+El archivo se crea la primera vez que se escribe algo con `edit { }`, en la carpeta privada de la aplicación, dentro de `shared_prefs`:
+
+```
+/data/data/com.ejemplo.ajustes/shared_prefs/ajustes.xml
+```
+
+`com.ejemplo.ajustes` es el paquete de la aplicación (el `applicationId` de `build.gradle.kts`) y `ajustes.xml` es el nombre indicado en `getSharedPreferences`. Después de la escritura del apartado anterior, el archivo contiene esto:
+
+```xml
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <boolean name="modo_oscuro" value="true" />
+    <int name="tamano_texto" value="18" />
+    <string name="nombre">Ana</string>
+</map>
+```
+
+Cada valor es una etiqueta con su tipo, su clave en `name` y su valor. Es texto sin cifrar.
+
+El archivo dura lo mismo que los datos de la aplicación: sobrevive al cierre, al reinicio del móvil y a las actualizaciones, y se borra al desinstalar la aplicación o al pulsar **Borrar datos** en sus ajustes del sistema.
+
+#### Ver el archivo en Android Studio
+
+El archivo se puede abrir desde Android Studio en **View → Tool Windows → Device Explorer**. Con el dispositivo elegido en el desplegable de arriba, se navega hasta `data/data/<paquete>/shared_prefs` y se hace doble clic en el archivo, que se abre en el editor como un XML de solo lectura.
+
+<img class="diagrama" src="./assets/img/ud6_device_explorer.svg" alt="Android Studio con el panel Device Explorer: el árbol de carpetas está desplegado hasta data/data/com.ejemplo.saludo/shared_prefs y el archivo saludo.xml está seleccionado; a la derecha, el archivo abierto en el editor, de solo lectura, con un map que contiene la cadena nombre con valor Ana y el entero aperturas con valor 3" style="width: 100%; height: auto;">
+
+La carpeta `shared_prefs` solo aparece cuando la aplicación ya ha escrito algo con `edit { }`; si nunca ha escrito, no existe o está vacía. Además, la aplicación tiene que ser una compilación de depuración, que es lo que se instala al ejecutarla desde Android Studio. Así se puede ver tanto en el emulador como en un móvil físico, pero no la carpeta de una aplicación instalada desde Play Store.
+
+El Device Explorer no se actualiza solo. Para ver los cambios después de una escritura, se pulsa **Synchronize** en el menú contextual de la carpeta. El App Inspection, donde está el Database Inspector de Room (apartado 4.4), no muestra las preferencias; para verlas solo sirve el Device Explorer.
+
+Tampoco sirve para cambiar valores a mano mientras la aplicación está abierta. La aplicación trabaja con la copia en memoria y, en la siguiente escritura, vuelve a escribir el archivo entero, así que lo que se haya cambiado a mano se pierde.
 
 ### 2.2 Práctica: un saludo que se recuerda
 
@@ -187,11 +296,11 @@ Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
 }
 ```
 
-El código sigue el esquema del apartado 2.1. El contexto se obtiene con `LocalContext.current`, que en un composable da la `Activity` en la que se dibuja, y con él se abren las preferencias del archivo `"saludo"`. El `remember` evita abrirlas de nuevo cada vez que la pantalla se redibuja.
+El código usa las cuatro operaciones del apartado 2.1 dentro de un composable. Las preferencias del archivo `"saludo"` se obtienen con `LocalContext.current` y `remember`. El nombre y el contador se leen al aparecer la pantalla y se copian en dos estados, con `mutableStateOf` para el `String?` y `mutableIntStateOf` para el `Int`. El botón «Guardar» escribe el nombre en las preferencias y en el estado, y «Borrar todo» vacía el archivo y devuelve los estados a sus valores por defecto. Las claves están en constantes al principio del archivo.
 
-Lo guardado se lee al principio con `getString` y `getInt`, cada uno con su valor por defecto. La primera vez no hay nada guardado, así que el nombre vale `null` y el contador `0`. Esos valores iniciales se copian en dos estados de Compose, porque la pantalla solo se redibuja cuando cambia un estado, no cuando cambian las preferencias. Por eso cada botón hace dos cosas: guarda en las preferencias, para que el dato sobreviva al cierre, y cambia el estado, para que se vea al momento.
+El campo de texto usa `rememberSaveable` en lugar de `remember`, porque lo que el usuario está escribiendo debe conservarse si se gira el móvil. No viene de las preferencias: solo se guarda en ellas al pulsar «Guardar».
 
-`LaunchedEffect(Unit)` se ejecuta una vez al aparecer la pantalla. Ahí el contador sube uno y se guarda. Las claves están en constantes al principio del archivo, como recomienda el apartado 2.1.
+`LaunchedEffect(Unit)` ejecuta su bloque una vez, al aparecer la pantalla. Ahí el contador sube uno y se guarda, de modo que cada vez que se abre la aplicación queda contada.
 
 **Pruébalo.** Ejecuta la aplicación: saluda sin nombre y dice que la has abierto 1 vez. Escribe tu nombre y pulsa «Guardar». Cierra la aplicación desde la lista de recientes y vuelve a abrirla: te saluda por tu nombre y el contador marca 2. Pulsa «Borrar todo», cierra y vuelve a abrir: has vuelto al principio.
 
